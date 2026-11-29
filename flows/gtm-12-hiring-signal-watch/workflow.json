@@ -1,0 +1,327 @@
+{
+  "name": "GTM-12 Hiring signal watch",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-12 Hiring signal watch\nDaily read of public job boards (Greenhouse, Lever, Ashby) for target accounts. New roles that match your buyer personas become signals for GTM-02 scoring.\n\n### Setup\n1. Create data tables gtm_watch_accounts and gtm_signals (see flows/DATA_TABLES.md).\n2. Set persona_regex to the roles that mean a buying window for you.\n3. No API keys needed: these boards are public.\n4. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 406,
+        "width": 520,
+        "color": 7
+      },
+      "id": "19d1e1e8-f87c-5dd4-b128-ab69a15ef159",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "10 6 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "1c099a57-0c77-5496-9ba0-edb6beb444dc",
+      "name": "Every weekday 06:10",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "142516b8-5e7a-50a1-af64-8f34dfcb4d3b",
+              "name": "persona_regex",
+              "value": "(sales|revenue|revops|business development|account executive|sdr|bdr|vertrieb)",
+              "type": "string"
+            },
+            {
+              "id": "6b2da1e5-2206-5111-a077-11984dc3e116",
+              "name": "slack_channel",
+              "value": "#signals",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4240ccfd-5888-5566-b910-2204193c6f69",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_watch_accounts"
+        },
+        "operation": "get",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "isTrue",
+              "keyValue": ""
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "35f76407-71d8-59ef-a2cb-a8865044af6d",
+      "name": "Get watched accounts",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.ats === 'greenhouse' ? `https://boards-api.greenhouse.io/v1/boards/${$json.board_token}/jobs` : $json.ats === 'lever' ? `https://api.lever.co/v0/postings/${$json.board_token}?mode=json` : `https://api.ashbyhq.com/posting-api/job-board/${$json.board_token}` }}",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 500
+            }
+          }
+        }
+      },
+      "id": "a43778d1-a168-513f-bad7-20006c8e2150",
+      "name": "Read job board",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Greenhouse, Lever and Ashby return different shapes. One row per matching job, same fields for all.\n// Lever answers with a JSON array, which n8n splits into one item per job; pairing still points at the account.\nconst rx = new RegExp($('Config').first().json.persona_regex, 'i');\nconst out = [];\n$input.all().forEach(({ json: r }, i) => {\n  const acct = $('Get watched accounts').itemMatching(i).json;\n  let jobs = [];\n  if (acct.ats === 'greenhouse') jobs = (r.jobs || []).map((j) => ({ id: j.id, title: j.title, location: j.location?.name, url: j.absolute_url, updated: j.updated_at }));\n  else if (acct.ats === 'lever') jobs = (Array.isArray(r) ? r : r.text ? [r] : []).map((j) => ({ id: j.id, title: j.text, location: j.categories?.location, url: j.hostedUrl, updated: j.createdAt ? new Date(j.createdAt).toISOString() : null }));\n  else if (acct.ats === 'ashby') jobs = (r.jobs || []).map((j) => ({ id: j.id, title: j.title, location: j.location, url: j.jobUrl, updated: j.publishedAt }));\n  for (const j of jobs) {\n    if (!j.title || !rx.test(j.title)) continue;\n    out.push({ json: { domain: acct.domain, company: acct.name, ats: acct.ats, board: acct.board_token, ...j,\n      dedupe_key: `${acct.ats}:${acct.board_token}:${j.id}` } });\n  }\n});\nreturn out;\n"
+      },
+      "id": "7bf04ba6-86c5-52ad-b5bb-78730a75443c",
+      "name": "Flatten and match",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.dedupe_key }}",
+        "options": {
+          "scope": "node",
+          "historySize": 50000
+        }
+      },
+      "id": "cc2f0dd5-ff2b-5f28-8114-24b7bf3010dd",
+      "name": "Only new jobs",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_signals"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "domain": "={{ $json.domain }}",
+            "type": "hiring_sales",
+            "date": "={{ ($json.updated || $now.toISO()).slice(0, 10) }}",
+            "note": "={{ $json.title }} ({{ $json.location }})",
+            "url": "={{ $json.url }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "fcc12b1f-f6d0-54dc-b55e-4981807c14c9",
+      "name": "Save signal",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "jobs",
+        "options": {}
+      },
+      "id": "8ce22f10-37ac-5124-8c4e-bbb9f35a203f",
+      "name": "Summarize",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "=:mag: {{ $json.jobs.length }} new hiring signals\n{{ $json.jobs.slice(0, 20).map(j => `- ${j.domain}: ${j.note}`).join('\\n') }}",
+        "otherOptions": {}
+      },
+      "id": "047f7864-a369-5d59-80e0-eb944a468b04",
+      "name": "Post signals",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2080,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every weekday 06:10": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get watched accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get watched accounts": {
+      "main": [
+        [
+          {
+            "node": "Read job board",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read job board": {
+      "main": [
+        [
+          {
+            "node": "Flatten and match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten and match": {
+      "main": [
+        [
+          {
+            "node": "Only new jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only new jobs": {
+      "main": [
+        [
+          {
+            "node": "Save signal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save signal": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Post signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-12",
+      "tags": [
+        "signals",
+        "P03"
+      ]
+    }
+  },
+  "tags": []
+}

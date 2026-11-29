@@ -1,0 +1,328 @@
+{
+ "concepts": {
+  "competitor-research": [
+   "competitor",
+   "competitors",
+   "swot",
+   "battlecard",
+   "re:market (research|analysis)"
+  ],
+  "local-market-research": [
+   "google maps",
+   "review velocity",
+   "provider density",
+   "niche",
+   "local market"
+  ],
+  "icp-definition": [
+   "icp",
+   "ideal customer",
+   "persona",
+   "firmographic",
+   "re:target (accounts|market)"
+  ],
+  "list-building": [
+   "lead generation",
+   "list building",
+   "prospect list",
+   "apollo",
+   "apify",
+   "re:scrap(e|er|ing)"
+  ],
+  "enrichment": [
+   "enrich",
+   "enrichment",
+   "clearbit",
+   "lusha",
+   "cognism",
+   "clay",
+   "dropcontact",
+   "prospeo",
+   "hunter"
+  ],
+  "enrichment-waterfall": [
+   "waterfall",
+   "fallback",
+   "re:(first|next) provider",
+   "re:try (the )?next"
+  ],
+  "email-verification": [
+   "neverbounce",
+   "zerobounce",
+   "verify",
+   "validation",
+   "re:valid(ate)? email",
+   "bounce"
+  ],
+  "dedupe-idempotency": [
+   "dedupe",
+   "duplicate",
+   "idempot",
+   "removeItemsSeenInPreviousExecutions",
+   "re:seen (before|in previous)",
+   "upsert",
+   "appendOrUpdate"
+  ],
+  "lead-scoring": [
+   "lead score",
+   "lead_score",
+   "scoring",
+   "qualif",
+   "tier",
+   "fit score",
+   "bant"
+  ],
+  "crm-sync": [
+   "hubspot",
+   "pipedrive",
+   "salesforce",
+   "crm",
+   "zoho",
+   "copper",
+   "attio"
+  ],
+  "crm-lookup-before-create": [
+   "crm_lookup",
+   "lookup before",
+   "search company",
+   "search contact",
+   "existing contact",
+   "existing company",
+   "re:already in (the )?crm",
+   "re:(search|lookup|look up|check) (the )?crm"
+  ],
+  "suppression": [
+   "suppress",
+   "suppression",
+   "do not contact",
+   "unsubscribe",
+   "opt.out",
+   "active sequence",
+   "blocklist"
+  ],
+  "owner-routing": [
+   "route",
+   "routing",
+   "assign owner",
+   "round robin",
+   "territory",
+   "owner"
+  ],
+  "outreach-sequencing": [
+   "sequence",
+   "follow-up",
+   "follow up",
+   "cold email",
+   "lemlist",
+   "instantly",
+   "smartlead",
+   "outreach"
+  ],
+  "personalization": [
+   "personaliz",
+   "personalis",
+   "first line",
+   "icebreaker",
+   "custom message"
+  ],
+  "reply-classification": [
+   "reply classif",
+   "classify",
+   "interested",
+   "not_interested",
+   "not now",
+   "sentiment"
+  ],
+  "meeting-booking": [
+   "calendly",
+   "cal.com",
+   "book",
+   "slots",
+   "appointment",
+   "meeting link"
+  ],
+  "inbound-capture": [
+   "webhook",
+   "form",
+   "typeform",
+   "inbound",
+   "demo request",
+   "landing page",
+   "speed to lead"
+  ],
+  "dialer-calling": [
+   "dialfire",
+   "dialer",
+   "call outcome",
+   "cold call",
+   "aircall",
+   "twilio"
+  ],
+  "call-intelligence": [
+   "transcript",
+   "call notes",
+   "meeting notes",
+   "fireflies",
+   "gong",
+   "call prep",
+   "meeting prep"
+  ],
+  "signals-intent": [
+   "signal",
+   "intent",
+   "job change",
+   "funding",
+   "hiring",
+   "job posting",
+   "news",
+   "website visitor"
+  ],
+  "champion-tracking": [
+   "champion",
+   "job change",
+   "left the company",
+   "re:new (role|job|employer)"
+  ],
+  "customer-success": [
+   "churn",
+   "nps",
+   "onboarding",
+   "health score",
+   "renewal",
+   "expansion",
+   "upsell",
+   "support ticket"
+  ],
+  "feedback-reviews": [
+   "review",
+   "trustpilot",
+   "feedback",
+   "rating"
+  ],
+  "content-marketing": [
+   "blog",
+   "seo",
+   "newsletter",
+   "linkedin post",
+   "social media",
+   "content"
+  ],
+  "reporting-digest": [
+   "digest",
+   "report",
+   "dashboard",
+   "kpi",
+   "funnel",
+   "weekly summary",
+   "daily summary"
+  ],
+  "llm-structured-output": [
+   "structured output",
+   "outputParserStructured",
+   "json schema",
+   "jsonSchemaExample",
+   "information extractor"
+  ],
+  "llm-agent": [
+   "agent",
+   "tool",
+   "system message",
+   "systemMessage"
+  ],
+  "human-in-the-loop": [
+   "human in the loop",
+   "approval",
+   "approve",
+   "review queue",
+   "manual review",
+   "sendAndWait",
+   "human review",
+   "human_review",
+   "ask a person",
+   "confidence gate",
+   "a person decides",
+   "paused_review"
+  ],
+  "error-handling": [
+   "error workflow",
+   "errorTrigger",
+   "stopAndError",
+   "continueOnFail",
+   "retry",
+   "onError",
+   "alert"
+  ],
+  "rate-limits-batching": [
+   "rate limit",
+   "batch",
+   "splitInBatches",
+   "loop over items",
+   "throttle",
+   "429"
+  ],
+  "scheduling": [
+   "schedule",
+   "cron",
+   "scheduleTrigger",
+   "every morning",
+   "daily",
+   "weekly"
+  ],
+  "state-store": [
+   "google sheets",
+   "airtable",
+   "data table",
+   "datatable",
+   "postgres",
+   "supabase",
+   "static data"
+  ],
+  "webhook-security": [
+   "hmac",
+   "signature",
+   "header auth",
+   "authentication",
+   "secret"
+  ],
+  "notifications": [
+   "slack",
+   "gmail",
+   "telegram",
+   "teams",
+   "notify",
+   "alert"
+  ],
+  "testing-mocks": [
+   "mock",
+   "fixture",
+   "dry run",
+   "dry_run",
+   "test",
+   "pytest",
+   "sandbox"
+  ],
+  "secrets-config": [
+   "credential",
+   "api key",
+   "env",
+   "re:\\.env",
+   "config"
+  ],
+  "deliverability": [
+   "deliverability",
+   "warm",
+   "spam",
+   "domain",
+   "sending limit",
+   "daily cap"
+  ],
+  "compliance-gdpr": [
+   "gdpr",
+   "consent",
+   "legitimate interest",
+   "privacy",
+   "data protection",
+   "opt-in"
+  ]
+ }
+}

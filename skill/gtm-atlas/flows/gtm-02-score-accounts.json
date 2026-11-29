@@ -1,0 +1,113 @@
+{
+  "name": "GTM-02 Score accounts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-02 Score accounts\nSub-workflow. Ranks accounts by ICP fit plus signals that lose half their weight every 45 days. Fit alone cannot reach tier A.\n\n### Setup\n1. Edit icp_json in Config: industries, size bands, countries, signal weights.\n2. Call it from other flows with Execute Workflow; it returns the same items with score, tier and the top signal.",
+        "height": 302,
+        "width": 520,
+        "color": 7
+      },
+      "id": "2f7ad108-701f-5f9b-966d-bffc27678c38",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "56ba7d0f-9393-5bfd-8b68-39a25d5f7f4e",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8d347a1-1567-55ea-9096-8d5603d1f700",
+              "name": "icp_json",
+              "value": "{\"fit_weight\": 0.6, \"tiers\": {\"A\": 65, \"B\": 45}, \"industries\": {\"logistics\": 30, \"manufacturing\": 30, \"wholesale\": 20, \"retail\": 15, \"software\": 10}, \"size_bands\": [{\"min\": 200, \"max\": 999, \"points\": 25}, {\"min\": 1000, \"max\": 4999, \"points\": 35}, {\"min\": 5000, \"points\": 30}], \"countries\": {\"DE\": 35, \"AT\": 30, \"CH\": 30}, \"hard_filters\": {\"min_employees\": 100, \"countries\": [\"DE\", \"AT\", \"CH\"]}, \"signal_weights\": {\"hiring_sales\": 40, \"new_sales_leader\": 50, \"funding\": 35, \"expansion\": 30, \"tech_change\": 25}, \"signal_half_life_days\": 45, \"signal_max_age_days\": 180}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ae6e9ba4-3225-5c42-a58b-8fa4acf0bedf",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fit plus decayed signal score, deterministic. Config holds the ICP as JSON.\n// Input items: { domain, name, industry, employees, country, signals: [{ type, date, note }] }\nconst cfg = JSON.parse($('Config').first().json.icp_json);\nconst now = new Date($('Config').first().json.now || Date.now());\nconst day = 86400000;\nconst norm = (s) => String(s || '').trim().toLowerCase();\n\nfunction fit(a) {\n  let pts = 0, why = [];\n  const ind = cfg.industries[norm(a.industry)];\n  if (ind) { pts += ind; why.push(`industry ${a.industry}`); }\n  const emp = Number(a.employees) || 0;\n  const band = cfg.size_bands.find((b) => emp >= b.min && emp <= (b.max ?? Infinity));\n  if (band) { pts += band.points; why.push(`size ${emp}`); }\n  const c = cfg.countries[String(a.country || '').toUpperCase()];\n  if (c) { pts += c; why.push(`country ${a.country}`); }\n  return { pts: Math.min(100, pts), why };\n}\n\nfunction signal(a) {\n  let pts = 0, top = null;\n  for (const s of a.signals || []) {\n    const w = cfg.signal_weights[norm(s.type)];\n    if (!w) continue;\n    const age = (now - new Date(s.date)) / day;\n    if (!(age >= 0) || age > cfg.signal_max_age_days) continue;\n    const v = w * Math.pow(0.5, age / cfg.signal_half_life_days);\n    pts += v;\n    if (!top || v > top.value) top = { type: s.type, date: s.date, note: s.note || '', value: Math.round(v * 10) / 10 };\n  }\n  return { pts: Math.min(100, pts), top };\n}\n\nconst out = [];\n// Config replaces the items it passes on, so the accounts are read from Start by name.\nfor (const item of $('Start').all()) {\n  const a = item.json;\n  const hard = cfg.hard_filters || {};\n  let excluded = null;\n  if (hard.min_employees && (Number(a.employees) || 0) < hard.min_employees) excluded = 'below_min_employees';\n  if (hard.countries && !hard.countries.includes(String(a.country || '').toUpperCase())) excluded = 'country_out_of_scope';\n  const f = fit(a), s = signal(a);\n  const total = Math.round((cfg.fit_weight * f.pts + (1 - cfg.fit_weight) * s.pts) * 10) / 10;\n  const tier = excluded ? 'X' : total >= cfg.tiers.A ? 'A' : total >= cfg.tiers.B ? 'B' : 'C';\n  out.push({ json: { ...a, fit_score: Math.round(f.pts), signal_score: Math.round(s.pts * 10) / 10,\n    total_score: total, tier, excluded, fit_reasons: f.why, top_signal: s.top } });\n}\nout.sort((x, y) => y.json.total_score - x.json.total_score);\nreturn out;\n"
+      },
+      "id": "9cc0a33a-b7db-5ea4-8f52-3ae2acf471aa",
+      "name": "Score and tier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Score and tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-02",
+      "tags": [
+        "scoring",
+        "P04",
+        "P12"
+      ]
+    }
+  },
+  "tags": []
+}

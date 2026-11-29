@@ -1,0 +1,590 @@
+{
+  "name": "GTM-07 Reply triage",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-07 Reply triage\nClassifies replies to outbound, then stops, snoozes, suppresses or hands off. Auto replies are caught from headers before any model call; low confidence goes to a person.\n\n### Setup\n1. Create a Gmail credential for the sending mailbox and an OpenAI credential.\n2. Narrow the Gmail query in Watch replies to your outbound label if you use one.\n3. Set min_confidence, snooze_days and slack_channel in Config.\n4. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 406,
+        "width": 520,
+        "color": 7
+      },
+      "id": "4d076653-76c3-5d51-8920-0b7c91c46410",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "in:inbox -from:me -category:promotions",
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "1c98bf03-372b-52be-b89f-90d3a7d2d2ef",
+      "name": "Watch replies",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4e00deff-d9f7-5170-9a03-20911baad392",
+              "name": "min_confidence",
+              "value": 0.75,
+              "type": "number"
+            },
+            {
+              "id": "aa693a70-0480-56f3-8b94-86ea6eb4b385",
+              "name": "snooze_days",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "62900ac7-0fd9-5ae7-894c-b3f670d918da",
+              "name": "slack_channel",
+              "value": "#replies",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00ec4367-6dec-5822-8c1b-ed3289a04b5d",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Strip quoted history and signatures, and catch auto replies from headers before any model runs.\nconst m = $('Watch replies').item.json;\nconst headers = Object.fromEntries((m.payload?.headers || []).map((h) => [h.name.toLowerCase(), h.value]));\nconst auto = /auto-(replied|generated)/i.test(headers['auto-submitted'] || '') || !!headers['x-autoreply'] || !!headers['x-autorespond']\n  || /^(automatic reply|auto(matische)? ?(antwort|reply)|out of (the )?office|abwesenheit)/i.test(m.subject || headers.subject || '');\nlet text = String(m.text || m.snippet || '');\ntext = text.split(/\\n(?:On .{5,200} wrote:|Am .{5,200} schrieb .{0,100}:|-{2,} ?Original Message|From: .+\\nSent: )/)[0];\ntext = text.split(/\\n-- ?\\n/)[0].replace(/\\n>.*$/gm, '').replace(/\\s+\\n/g, '\\n').trim().slice(0, 3000);\nconst from = String(m.from?.value?.[0]?.address || headers.from || '').replace(/.*</, '').replace(/>.*/, '').toLowerCase();\nreturn { json: { message_id: m.id, thread_id: m.threadId, from, subject: m.subject || headers.subject || '', text, auto_reply: auto } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "70fbe9b5-5148-515c-9907-d271c6c2fa68",
+      "name": "Clean reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b87af5e1-f11e-599d-b64f-6a854e898768",
+              "leftValue": "={{ $json.auto_reply }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "71e7a701-edb5-5d0f-a659-6ae1e5659a3f",
+      "name": "Auto reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $json.subject }}\n\nMessage:\n{{ $json.text }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You triage replies to B2B outbound emails. Classify the intent of the newest message only. interested: wants to talk or asks for a meeting. question: asks something before deciding. referral: points to another person. not_now: interested later or names a later time. not_interested: declines. unsubscribe: asks to stop or to be removed. out_of_office: automatic absence note. other: anything else. Confidence below 0.75 when the message is ambiguous."
+            }
+          ]
+        }
+      },
+      "id": "7a1b5f72-09ca-5858-9b80-21e13a2c709b",
+      "name": "Classify reply",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "718ae8f8-f3f5-5521-a39e-1844ceb66d75",
+      "name": "Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"category\",\n    \"confidence\"\n  ],\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"interested\",\n        \"question\",\n        \"referral\",\n        \"not_now\",\n        \"not_interested\",\n        \"unsubscribe\",\n        \"out_of_office\",\n        \"other\"\n      ]\n    },\n    \"confidence\": {\n      \"type\": \"number\",\n      \"minimum\": 0,\n      \"maximum\": 1\n    },\n    \"return_date\": {\n      \"type\": \"string\",\n      \"description\": \"ISO date the sender is back, only for out_of_office\"\n    },\n    \"summary\": {\n      \"type\": \"string\",\n      \"description\": \"one sentence, what the person wants\"\n    }\n  }\n}"
+      },
+      "id": "5e7dca7c-2c0b-5386-aec5-53bdedf8a678",
+      "name": "Reply schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Turn the classification into actions. Low confidence goes to a person, never to an automatic stop.\nconst cfg = $('Config').first().json;\nconst msg = $('Clean reply').item.json;\nconst ai = $json.output || $json;\nconst auto = msg.auto_reply === true;\nconst category = auto ? 'out_of_office' : String(ai.category || 'other');\nconst confidence = auto ? 1 : Number(ai.confidence || 0);\nconst minConf = Number(cfg.min_confidence || 0.75);\nconst day = 86400000;\nlet action, status = null, next_due_at = new Date().toISOString();\nif (confidence < minConf) { action = 'human_review'; status = 'paused_review'; }\nelse if (['interested', 'question', 'referral'].includes(category)) { action = 'handoff'; status = 'replied'; }\nelse if (category === 'unsubscribe') { action = 'suppress'; status = 'stopped_unsubscribed'; }\nelse if (category === 'not_interested') { action = 'stop'; status = 'stopped_not_interested'; }\nelse if (category === 'not_now') { action = 'snooze'; status = 'active'; next_due_at = new Date(Date.now() + Number(cfg.snooze_days || 60) * day).toISOString(); }\nelse if (category === 'out_of_office') {\n  const back = ai.return_date ? new Date(ai.return_date) : null;\n  action = 'snooze'; status = 'active';\n  next_due_at = new Date((back && back > new Date() ? back.getTime() : Date.now() + 7 * day) + day).toISOString();\n} else { action = 'human_review'; status = 'paused_review'; }\nreturn { json: { ...msg, category, confidence, action, status, next_due_at, summary: ai.summary || '', contact_key: msg.from } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "4f01be9c-b3ff-5c55-a511-9e725654fc3a",
+      "name": "Plan actions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_sequence_state"
+        },
+        "operation": "update",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "contact_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.contact_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.status }}",
+            "next_due_at": "={{ $json.next_due_at }}",
+            "last_reply_category": "={{ $json.category }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "ec4f3c44-7c80-553b-9c8d-e1140675eb21",
+      "name": "Update sequence state",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        -200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "handoff",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "e77ea47b-ddb2-5db2-84dd-f137442da711",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "handoff",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "suppress",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "03a62b46-b936-534a-9557-09686fa9cdff",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "suppress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "human_review",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "8d269479-5fe7-501e-9d84-217e613d83fc",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "human_review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "other"
+        }
+      },
+      "id": "f045217f-405c-545e-9f6b-e89d8b5ee280",
+      "name": "Route action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/tasks",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { hs_task_subject: `Reply (${$json.category}): ${$json.from}`, hs_task_body: `${$json.summary}\\n\\n${$json.text}`.slice(0, 5000), hs_timestamp: new Date(Date.now() + 3600000).toISOString(), hs_task_priority: 'HIGH', hs_task_type: 'EMAIL' } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "892584ed-ce41-52ae-a70b-a5fd30bf9662",
+      "name": "Task for owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "=:speech_balloon: {{ $('Plan actions').item.json.category }} from {{ $('Plan actions').item.json.from }}: {{ $('Plan actions').item.json.summary }}",
+        "otherOptions": {}
+      },
+      "id": "95c781cc-8a43-5633-b234-1c965cade09c",
+      "name": "Tell the team",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_suppression"
+        },
+        "operation": "upsert",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ $json.from }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.from }}",
+            "kind": "unsubscribe",
+            "reason": "reply",
+            "added_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "78011aae-9fbd-585f-8154-426949273a88",
+      "name": "Add to suppression",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "=:eyes: Unsure ({{ $json.category }}, {{ $json.confidence }}) for {{ $json.from }}: {{ $json.summary || $json.text.slice(0, 200) }}",
+        "otherOptions": {}
+      },
+      "id": "47465fc0-ea7a-5457-bfc1-a69cdfe89fa2",
+      "name": "Ask a person",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1820,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Classify reply",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Watch replies": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Clean reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean reply": {
+      "main": [
+        [
+          {
+            "node": "Auto reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto reply?": {
+      "main": [
+        [
+          {
+            "node": "Plan actions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify reply": {
+      "main": [
+        [
+          {
+            "node": "Plan actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan actions": {
+      "main": [
+        [
+          {
+            "node": "Update sequence state",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route action": {
+      "main": [
+        [
+          {
+            "node": "Task for owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add to suppression",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask a person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task for owner": {
+      "main": [
+        [
+          {
+            "node": "Tell the team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-07",
+      "tags": [
+        "replies",
+        "P18"
+      ]
+    }
+  },
+  "tags": []
+}

@@ -1,0 +1,444 @@
+{
+  "name": "GTM-08 Call outcome write-back",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-08 Call outcome write-back\nDialer webhook to CRM. A contract guard throws on unknown statuses, repeated call ids are ignored, and every CRM write is planned in code and applied by one node.\n\n### Setup\n1. Create a Header Auth credential and configure your dialer webhook (Dialfire, Aircall, others) to send it.\n2. Adapt the STATUS map in Map outcome to your campaign statuses.\n3. Create a HubSpot credential and data table gtm_suppression.\n4. Set dry_run to true for the first test calls.\n5. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 458,
+        "width": 520,
+        "color": 7
+      },
+      "id": "eda178e8-aa2e-5fa8-a90f-4e00a6eda423",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gtm-call-outcome",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "22181b6e-822d-56fa-8755-975f519c6280",
+      "name": "Dialer webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Contract guard for dialer webhooks. An unknown status throws, so the error workflow alerts\n// instead of a silent wrong write. Adapt STATUS to your dialer campaign.\nconst STATUS = {\n  meeting_booked: 'meeting_booked', termin: 'meeting_booked', appointment: 'meeting_booked',\n  not_interested: 'not_interested', kein_interesse: 'not_interested',\n  no_answer: 'no_answer', nicht_erreicht: 'no_answer', busy: 'no_answer', voicemail: 'no_answer',\n  callback: 'callback', wiedervorlage: 'callback',\n  wrong_number: 'wrong_number', falsche_nummer: 'wrong_number',\n  do_not_call: 'do_not_call', sperre: 'do_not_call',\n};\nconst b = $json.body || $json;\nconst raw = String(b.status ?? b.$status ?? b.outcome ?? '').toLowerCase().trim();\nconst outcome = STATUS[raw];\nconst contactId = String(b.crm_contact_id ?? b.contact_id ?? '').trim();\nconst callId = String(b.call_id ?? b.$call_id ?? '').trim();\nif (!outcome || !contactId || !callId) {\n  throw new Error(`Call outcome contract broken: status=${raw || '(empty)'} contact=${contactId || '(empty)'} call=${callId || '(empty)'}`);\n}\nreturn { json: { call_id: callId, contact_id: contactId, outcome, raw_status: raw,\n  attempt: Number(b.attempt || b.$attempt || 1), callback_at: b.callback_at || null,\n  agent: b.agent || b.$agent || null, notes: String(b.notes || '').slice(0, 2000), received_at: new Date().toISOString() } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "8b42300c-5be4-5286-90cb-eabe138777a2",
+      "name": "Map outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, call_id: $json.call_id } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "84feefde-a5dc-543d-bd4c-ad30c0397097",
+      "name": "Reply 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.call_id }}",
+        "options": {
+          "scope": "node",
+          "historySize": 50000
+        }
+      },
+      "id": "07c85080-5fe9-54bb-bc05-a19f4b88524c",
+      "name": "Ignore repeated call ids",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73f1f8c7-03ef-53bd-ad87-eb5118e4bc30",
+              "name": "max_attempts",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "109d0c5f-2150-5e03-9d5a-e393cc3d78cb",
+              "name": "dry_run",
+              "value": "false",
+              "type": "string"
+            },
+            {
+              "id": "8b3444b7-7dde-5122-9c7d-e90bd1d53262",
+              "name": "slack_channel",
+              "value": "#meetings",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fb6ea290-9699-5e70-bcac-a3df0723810d",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Plan every CRM write for one call outcome. One generic HTTP node applies the plan,\n// so the logic stays testable and a dry run is one flag.\nconst cfg = $('Config').first().json;\nconst base = 'https://api.hubapi.com';\nconst maxAttempts = Number(cfg.max_attempts || 3);\nconst out = [];\nfor (const { json: c } of $('Ignore repeated call ids').all()) {\nfunction nextBusinessDay(d, hour = 9) {\n  const x = new Date(d); x.setUTCDate(x.getUTCDate() + 1);\n  while ([0, 6].includes(x.getUTCDay())) x.setUTCDate(x.getUTCDate() + 1);\n  x.setUTCHours(hour - 1, 0, 0, 0); return x;\n}\nconst note = { method: 'POST', url: `${base}/crm/v3/objects/notes`, body: {\n  properties: { hs_timestamp: c.received_at, hs_note_body: `Call ${c.call_id}: ${c.outcome}${c.agent ? ' by ' + c.agent : ''}. ${c.notes}`.trim() },\n  associations: [{ to: { id: c.contact_id }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 202 }] }] } };\nconst task = (subject, due, priority = 'MEDIUM') => ({ method: 'POST', url: `${base}/crm/v3/objects/tasks`, body: {\n  properties: { hs_task_subject: subject, hs_timestamp: new Date(due).toISOString(), hs_task_priority: priority, hs_task_type: 'CALL', hs_task_status: 'NOT_STARTED' },\n  associations: [{ to: { id: c.contact_id }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 204 }] }] } });\nconst patch = (props) => ({ method: 'PATCH', url: `${base}/crm/v3/objects/contacts/${c.contact_id}`, body: { properties: props } });\nconst ops = [note];\nlet side = null;\nswitch (c.outcome) {\n  case 'meeting_booked': ops.push(patch({ hs_lead_status: 'OPEN_DEAL' }), task('Prepare meeting', Date.now() + 3600000, 'HIGH')); side = 'notify'; break;\n  case 'not_interested': ops.push(patch({ hs_lead_status: 'UNQUALIFIED' })); break;\n  case 'no_answer': if (c.attempt < maxAttempts) ops.push(task(`Call attempt ${c.attempt + 1}`, nextBusinessDay(Date.now()))); else ops.push(patch({ hs_lead_status: 'ATTEMPTED_TO_CONTACT' })); break;\n  case 'callback': ops.push(task('Callback requested', c.callback_at || nextBusinessDay(Date.now()), 'HIGH')); break;\n  case 'wrong_number': ops.push(patch({ phone: '' }), task('Find a working number', nextBusinessDay(Date.now()), 'LOW')); break;\n  case 'do_not_call': ops.push(patch({ phone: '', hs_lead_status: 'UNQUALIFIED' })); side = 'suppress'; break;\n}\nops.forEach((op, i) => out.push({ json: { ...op, op_index: i, call_id: c.call_id, contact_id: c.contact_id, outcome: c.outcome, side_effect: i === 0 ? side : null } }));\n}\nreturn out;\n"
+      },
+      "id": "4bd3a0e3-4f7a-5c3d-aad5-a843608ffb63",
+      "name": "Plan CRM writes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8643a4c4-d0ca-5c9f-91c6-3d2a2f8468d9",
+              "leftValue": "={{ $('Config').first().json.dry_run !== 'true' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "712b8bba-cf9f-5f1b-a4b5-7869dd869649",
+      "name": "Live run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "={{ $json.method }}",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "67d57569-64ad-5395-8784-092b2f0f1b57",
+      "name": "Apply to HubSpot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "notify",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "06936a53-e032-5297-9175-e2b2a16afed6",
+                    "leftValue": "={{ $('Plan CRM writes').item.json.side_effect }}",
+                    "rightValue": "notify",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "suppress",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "aeb5df51-4bba-5ac3-a55a-dc54ae7115ac",
+                    "leftValue": "={{ $('Plan CRM writes').item.json.side_effect }}",
+                    "rightValue": "suppress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "21b04fb1-d77a-54ac-b5c2-f2da6317cc4c",
+      "name": "Side effect",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "=:calendar: Meeting booked from call {{ $('Plan CRM writes').item.json.call_id }} (contact {{ $('Plan CRM writes').item.json.contact_id }})",
+        "otherOptions": {}
+      },
+      "id": "32ea4894-897f-58e1-96a2-5aa1405463fd",
+      "name": "Meeting booked",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_suppression"
+        },
+        "operation": "upsert",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ 'hubspot:' + $('Plan CRM writes').item.json.contact_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ 'hubspot:' + $('Plan CRM writes').item.json.contact_id }}",
+            "kind": "do_not_call",
+            "reason": "call outcome",
+            "added_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "c3f4a934-0811-570e-a2f6-166de33f0d46",
+      "name": "Suppress contact",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2340,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Dialer webhook": {
+      "main": [
+        [
+          {
+            "node": "Map outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map outcome": {
+      "main": [
+        [
+          {
+            "node": "Reply 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply 200": {
+      "main": [
+        [
+          {
+            "node": "Ignore repeated call ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ignore repeated call ids": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Plan CRM writes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan CRM writes": {
+      "main": [
+        [
+          {
+            "node": "Live run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live run?": {
+      "main": [
+        [
+          {
+            "node": "Apply to HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply to HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Side effect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Side effect": {
+      "main": [
+        [
+          {
+            "node": "Meeting booked",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Suppress contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-08",
+      "tags": [
+        "calls",
+        "P20"
+      ]
+    }
+  },
+  "tags": []
+}

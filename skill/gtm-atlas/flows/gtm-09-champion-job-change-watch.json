@@ -1,0 +1,476 @@
+{
+  "name": "GTM-09 Champion job change watch",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-09 Champion job change watch\nWeekly check of every champion's current employer. A move opens a door at the new company and flags a risk at the old account; both go to the owner.\n\n### Setup\n1. Create data table gtm_champions and fill it from your CRM (name, linkedin_url, last_company_domain, last_title, account_owner_id).\n2. Create a Header Auth credential X-Api-Key for People Data Labs, or swap Look up person for your provider.\n3. Create a HubSpot credential. Set slack_channel in Config.\n4. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 406,
+        "width": 520,
+        "color": 7
+      },
+      "id": "f0c7a667-2dcd-5e0c-bc19-0a8d3f40ef07",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 6 * * 2"
+            }
+          ]
+        }
+      },
+      "id": "81fe65bf-9f94-59a9-b661-7db025813453",
+      "name": "Every Tuesday 06:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da3a19f9-0a8a-51bf-a2a6-fb9a73b2a1a7",
+              "name": "slack_channel",
+              "value": "#champions",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c435c15d-c272-5ae7-8503-ae6e9d782dee",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_champions"
+        },
+        "operation": "get",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "isTrue",
+              "keyValue": ""
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "880b31f2-dee9-5af1-af7c-4165cc4455e6",
+      "name": "Get champions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.peopledatalabs.com/v5/person/enrich",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "profile",
+              "value": "={{ $json.linkedin_url }}"
+            },
+            {
+              "name": "min_likelihood",
+              "value": "6"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "94d7752b-29ed-59f9-be15-bf8b05a91fba",
+      "name": "Look up person",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Compare where the champion works now with where they worked at the last check.\nconst row = $('Get champions').item.json;\nconst p = $json.data || $json;\nconst norm = (d) => String(d || '').toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0];\nconst nowDomain = norm(p.job_company_website || p.company_domain || p.current_company_domain);\nconst nowTitle = p.job_title || p.title || '';\nconst was = norm(row.last_company_domain);\nlet change = 'unknown';\nif (nowDomain && was && nowDomain === was) change = row.last_title && nowTitle && row.last_title.toLowerCase() !== nowTitle.toLowerCase() ? 'new_title' : 'same';\nelse if (nowDomain && was) change = 'moved';\nelse if (!nowDomain && $json.status === 404) change = 'not_found';\nreturn { json: { ...row, current_company_domain: nowDomain || null, current_company_name: p.job_company_name || null,\n  current_title: nowTitle || null, change, checked_at: new Date().toISOString() } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "de3df0b7-b371-5007-b75b-1ce4e5e23c37",
+      "name": "Detect change",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_champions"
+        },
+        "operation": "update",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "linkedin_url",
+              "condition": "eq",
+              "keyValue": "={{ $json.linkedin_url }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "checked_at": "={{ $json.checked_at }}",
+            "last_change": "={{ $json.change }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "2160a63b-574e-518a-8a02-c59fb9513973",
+      "name": "Save check",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e5439ef7-2a25-5bae-9742-6b101b0261b6",
+              "leftValue": "={{ $json.change === 'moved' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "477e2706-bc4c-5a65-b12d-8ed40c3555b8",
+      "name": "Moved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/companies/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [ { filters: [ { propertyName: 'domain', operator: 'EQ', value: $json.current_company_domain } ] } ], properties: ['name', 'domain', 'lifecyclestage', 'hubspot_owner_id'], limit: 1 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "5e1f0f57-240d-59f1-ba5d-591c8203c9e4",
+      "name": "Find new company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Build the alert for a moved champion: the new company is a door, the old account is a risk.\nconst c = $('Detect change').item.json;\nconst hit = ($json.results || [])[0] || null;\nconst stage = hit?.properties?.lifecyclestage || 'not in CRM';\nconst where = hit ? `${hit.properties?.name || c.current_company_domain} (${stage})` : `${c.current_company_domain} (not in CRM)`;\nreturn { json: { ...c, new_company_id: hit?.id || null, new_company_stage: stage,\n  owner_id: hit?.properties?.hubspot_owner_id || c.account_owner_id || null,\n  text: `Champion moved: ${c.name} left ${c.last_company_domain} and is now ${c.current_title || 'at'} ${where}.\\n`\n    + `Open door: reach out at the new company. Risk: re-thread ${c.last_company_domain}, the champion is gone.` } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "d773873e-1ea3-59cd-ac09-cbe6521708a9",
+      "name": "Build alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/tasks",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { hs_task_subject: `Champion moved: ${$json.name} now at ${$json.current_company_domain}`, hs_task_body: $json.text, hs_timestamp: new Date(Date.now() + 86400000).toISOString(), hs_task_priority: 'HIGH', hs_task_type: 'TODO', hubspot_owner_id: $json.owner_id || undefined } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fbfb612c-5523-5b20-bbae-f9d020110f31",
+      "name": "Task for owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "={{ $('Build alert').item.json.text }}",
+        "otherOptions": {}
+      },
+      "id": "f1d88368-bad1-5503-bbbe-bcafd10d859b",
+      "name": "Tell the owner channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_champions"
+        },
+        "operation": "update",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "linkedin_url",
+              "condition": "eq",
+              "keyValue": "={{ $('Build alert').item.json.linkedin_url }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "last_company_domain": "={{ $('Build alert').item.json.current_company_domain }}",
+            "last_title": "={{ $('Build alert').item.json.current_title }}",
+            "changed_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "c06b33b4-8966-5196-99fc-0c2b9636659e",
+      "name": "Record new employer",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2600,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every Tuesday 06:30": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get champions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get champions": {
+      "main": [
+        [
+          {
+            "node": "Look up person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up person": {
+      "main": [
+        [
+          {
+            "node": "Detect change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect change": {
+      "main": [
+        [
+          {
+            "node": "Moved?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Moved?": {
+      "main": [
+        [
+          {
+            "node": "Find new company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find new company": {
+      "main": [
+        [
+          {
+            "node": "Build alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build alert": {
+      "main": [
+        [
+          {
+            "node": "Task for owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task for owner": {
+      "main": [
+        [
+          {
+            "node": "Tell the owner channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tell the owner channel": {
+      "main": [
+        [
+          {
+            "node": "Record new employer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-09",
+      "tags": [
+        "signals",
+        "expansion",
+        "P23"
+      ]
+    }
+  },
+  "tags": []
+}

@@ -1,0 +1,37 @@
+{
+  "zie619": {
+    "workflows": 2061,
+    "gtm_relevant": 546,
+    "pass_lint": 3,
+    "duplicate_files_inside_source": 277
+  },
+  "awesome": {
+    "workflows": 361,
+    "gtm_relevant": 120,
+    "pass_lint": 322,
+    "duplicate_files_inside_source": 2
+  },
+  "josepino": {
+    "workflows": 1,
+    "gtm_relevant": 1,
+    "pass_lint": 1,
+    "duplicate_files_inside_source": 0
+  },
+  "vibe": {
+    "workflows": 2,
+    "gtm_relevant": 2,
+    "pass_lint": 2,
+    "duplicate_files_inside_source": 0
+  },
+  "kevork": {
+    "workflows": 1,
+    "gtm_relevant": 1,
+    "pass_lint": 1,
+    "duplicate_files_inside_source": 0
+  },
+  "name_overlap_awesome_zie619": 145,
+  "zie619_first_error_rules": {
+    "E-01": 1364,
+    "E-02": 694
+  }
+}

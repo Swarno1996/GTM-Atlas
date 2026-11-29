@@ -1,0 +1,397 @@
+{
+  "name": "GTM-10 Meeting prep brief",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-10 Meeting prep brief\nThirty to ninety minutes before an external meeting, the rep gets a short brief built from CRM facts. The model writes only from the facts it is given.\n\n### Setup\n1. Create Google Calendar, HubSpot, OpenAI and Slack credentials.\n2. Set own_domains (your email domains) and slack_channel in Config.\n3. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 354,
+        "width": 520,
+        "color": 7
+      },
+      "id": "0df27629-3cc0-5b7e-8347-38058aedbc48",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/30 7-18 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "9b150534-4da8-5b37-be34-5278c719bead",
+      "name": "Every 30 minutes on weekdays",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0ef4b08c-7c53-5436-861f-1c0024dc3ae8",
+              "name": "own_domains",
+              "value": "yourcompany.com",
+              "type": "string"
+            },
+            {
+              "id": "cd117f4b-0d7f-550b-97fe-b99af34239d6",
+              "name": "slack_channel",
+              "value": "#meeting-prep",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d20f8c6f-c963-5a71-861d-d9d90183ba79",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary"
+        },
+        "returnAll": true,
+        "options": {
+          "timeMin": "={{ $now.plus(30, 'minutes').toISO() }}",
+          "timeMax": "={{ $now.plus(90, 'minutes').toISO() }}",
+          "singleEvents": true,
+          "orderBy": "startTime"
+        }
+      },
+      "id": "f008447f-8ccc-5813-9334-ae40f59f2f3e",
+      "name": "Upcoming meetings",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        0
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// External attendees of upcoming meetings, one item per person. Internal meetings are dropped.\nconst own = String($('Config').first().json.own_domains || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);\nconst out = [];\nfor (const { json: e } of $input.all()) {\n  if (!e || e.status === 'cancelled') continue;\n  const people = (e.attendees || []).filter((a) => a.email && !a.resource && !own.includes(a.email.split('@')[1].toLowerCase()));\n  for (const a of people) out.push({ json: { event_id: e.id, start: e.start?.dateTime || e.start?.date, summary: e.summary || '',\n    organizer: e.organizer?.email || '', email: a.email.toLowerCase(), name: a.displayName || '', domain: a.email.split('@')[1].toLowerCase() } });\n}\nreturn out;\n"
+      },
+      "id": "409234e0-8bac-592f-9fc3-92ef3c62ba47",
+      "name": "External attendees",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.event_id }}:{{ $json.email }}",
+        "options": {
+          "scope": "node",
+          "historySize": 10000
+        }
+      },
+      "id": "fd5dd6ad-0909-5663-b8df-cbdeaf90d0e3",
+      "name": "Only new attendees",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [ { filters: [ { propertyName: 'email', operator: 'EQ', value: $json.email } ] } ], properties: ['firstname', 'lastname', 'jobtitle', 'company', 'lifecyclestage', 'hs_lead_status', 'notes_last_updated'], limit: 1 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c4fa5871-be93-5fbb-8cb9-d6bccc9bfc07",
+      "name": "Find contact in CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Everything the brief may use, in one object. The model gets facts, not instructions to search.\nconst a = $('Only new attendees').item.json;\nconst c = ($('Find contact in CRM').item.json.results || [])[0] || null;\nconst props = c?.properties || {};\nreturn { json: { ...a, in_crm: !!c, contact_id: c?.id || null,\n  facts: { name: a.name || [props.firstname, props.lastname].filter(Boolean).join(' '), title: props.jobtitle || null,\n    company: props.company || a.domain, lifecycle: props.lifecyclestage || null, lead_status: props.hs_lead_status || null,\n    last_activity: props.notes_last_updated || null, meeting: a.summary, start: a.start } } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "44f2a17b-d545-5718-ac7e-35a7e4aa231a",
+      "name": "Build context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Facts as JSON:\n{{ JSON.stringify($json.facts) }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You prepare a sales rep for a meeting in under a minute of reading. Use only the facts given. If a fact is missing, say so; do not guess. Short sentences."
+            }
+          ]
+        }
+      },
+      "id": "1b22e8a2-d315-58cf-b1bf-b64e5e72bacd",
+      "name": "Write brief",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "9d2f7672-70ba-5975-ad29-fb9d61bce440",
+      "name": "Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1820,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"why_now\": {\n      \"type\": \"string\"\n    },\n    \"who\": {\n      \"type\": \"string\"\n    },\n    \"questions\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"maxItems\": 4\n    },\n    \"risks\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"why_now\",\n    \"who\",\n    \"questions\"\n  ]\n}"
+      },
+      "id": "706c492b-b3e3-50b8-9f7e-7fd33cf7b971",
+      "name": "Brief schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\nconst a = $('Build context').item.json;\nconst b = $json.output || {};\nconst lines = [`*Prep: ${a.facts.name || a.email}* (${a.facts.company}) at ${a.start}`, `_${a.summary}_`,\n  `*Why now:* ${b.why_now || 'n/a'}`, `*Who:* ${b.who || 'n/a'}`,\n  ...(b.questions || []).map((q) => `- ${q}`), b.risks ? `*Watch:* ${b.risks}` : null,\n  a.in_crm ? null : '_Not in the CRM yet._'].filter(Boolean);\nreturn { json: { text: lines.join('\\n'), event_id: a.event_id, email: a.email } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "a814abcc-961a-5103-885d-dd418c1dd118",
+      "name": "Format for Slack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "4a1631d1-c987-5c55-8002-213c9f0ca01f",
+      "name": "Send brief",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2340,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write brief",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brief schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write brief",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 30 minutes on weekdays": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Upcoming meetings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upcoming meetings": {
+      "main": [
+        [
+          {
+            "node": "External attendees",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "External attendees": {
+      "main": [
+        [
+          {
+            "node": "Only new attendees",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only new attendees": {
+      "main": [
+        [
+          {
+            "node": "Find contact in CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find contact in CRM": {
+      "main": [
+        [
+          {
+            "node": "Build context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build context": {
+      "main": [
+        [
+          {
+            "node": "Write brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write brief": {
+      "main": [
+        [
+          {
+            "node": "Format for Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format for Slack": {
+      "main": [
+        [
+          {
+            "node": "Send brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-10",
+      "tags": [
+        "calls",
+        "P21"
+      ]
+    }
+  },
+  "tags": []
+}

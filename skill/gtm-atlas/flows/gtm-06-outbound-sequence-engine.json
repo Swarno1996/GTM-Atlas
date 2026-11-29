@@ -1,0 +1,483 @@
+{
+  "name": "GTM-06 Outbound sequence engine",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-06 Outbound sequence engine\nSends the next due step for every active contact. State lives in a data table, so replies, unsubscribes and suppressions stop the next send. No execution waits for days.\n\n### Setup\n1. Create data tables gtm_sequence_state and gtm_suppression (see flows/DATA_TABLES.md).\n2. Create a Gmail credential for the sending mailbox. Keep daily volume per mailbox low; max_sends_per_run is the brake.\n3. Write your steps in steps_json. Placeholders are columns of gtm_sequence_state.\n4. Set footer to your legal footer and opt out line.\n5. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 458,
+        "width": 520,
+        "color": 7
+      },
+      "id": "1efa7c2d-5d0d-544c-ae9d-68f058946903",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "5 8-17 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "1f50b774-6649-5c30-942d-87c468a7b1f6",
+      "name": "Hourly on weekdays 8 to 17",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5ed37a2d-01e9-504b-ab47-67a118aacfa2",
+              "name": "steps_json",
+              "value": "[{\"delay_days\": 0, \"subject\": \"{{first_name}}, a question about {{company}}\", \"body\": \"Hi {{first_name}},\\n\\n{{opener}}\\n\\nWould a 20 minute call next week be useful?\\n\\n{{sender_name}}\"}, {\"delay_days\": 3, \"thread\": true, \"subject\": \"\", \"body\": \"Hi {{first_name}}, one more thought on this: {{proof_point}}\\n\\n{{sender_name}}\"}, {\"delay_days\": 5, \"thread\": true, \"subject\": \"\", \"body\": \"Hi {{first_name}}, I will close the loop here. If timing is better later, reply with a month and I will write then.\\n\\n{{sender_name}}\"}]",
+              "type": "string"
+            },
+            {
+              "id": "7dcb234d-1c3a-5ff1-9c5c-834123a0cfed",
+              "name": "max_sends_per_run",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "42bcb9fd-017e-5236-9918-f8ab00d51d96",
+              "name": "footer",
+              "value": "If this is not relevant, reply 'stop' and I will not write again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0c66ae95-4e40-5f10-a6fe-4c70744ee8f7",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_suppression"
+        },
+        "operation": "get",
+        "returnAll": true
+      },
+      "id": "9d30ece5-acdc-5827-837c-9c54325c561f",
+      "name": "Get suppression list",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_sequence_state"
+        },
+        "operation": "get",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "active"
+            },
+            {
+              "keyName": "next_due_at",
+              "condition": "lte",
+              "keyValue": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "537dcca5-061f-500e-8537-42275e33def0",
+      "name": "Get due contacts",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide what to send this run. State lives in the data table, never in a waiting execution,\n// so a reply, an unsubscribe or a suppression added an hour ago is always seen before the next send.\nconst cfg = $('Config').first().json;\nconst steps = JSON.parse(cfg.steps_json);\nconst now = new Date(cfg.now || Date.now());\nconst cap = Number(cfg.max_sends_per_run || 50);\nconst suppressed = new Set($('Get suppression list').all().map((i) => String(i.json.key || '').toLowerCase()).filter(Boolean));\nconst rows = $('Get due contacts').all().map((i) => i.json).filter((r) => r && r.contact_key);\nconst fill = (t, r) => t.replace(/\\{\\{\\s*(\\w+)\\s*\\}\\}/g, (_, k) => r[k] ?? '');\nconst out = [];\nlet sends = 0;\nfor (const r of rows) {\n  if (r.status !== 'active' || new Date(r.next_due_at) > now) continue;\n  const email = String(r.email || '').toLowerCase();\n  const domain = email.split('@')[1] || '';\n  if (suppressed.has(email) || suppressed.has(domain)) { out.push({ json: { ...r, action: 'suppress' } }); continue; }\n  const idx = Number(r.step || 0);\n  const step = steps[idx];\n  if (!step) { out.push({ json: { ...r, action: 'complete' } }); continue; }\n  if (sends >= cap) break;\n  sends += 1;\n  const next = steps[idx + 1];\n  const threaded = idx > 0 && step.thread && r.last_message_id;\n  out.push({ json: { ...r, action: threaded ? 'send_followup' : 'send_first', step_index: idx,\n    subject: threaded ? '' : fill(step.subject || steps[0].subject, r),\n    body: fill(step.body, r) + (cfg.footer ? `\\n\\n${cfg.footer}` : ''),\n    next_step: idx + 1,\n    next_due_at: next ? new Date(now.getTime() + next.delay_days * 86400000).toISOString() : null } });\n}\nreturn out;\n"
+      },
+      "id": "98ad2662-c143-5bf2-a2bb-30240cc3765b",
+      "name": "Pick sends",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "send_first",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "2c484ed7-aa37-52b9-b65d-c1a286b92b64",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "send_first",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "send_followup",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "b937f20c-6727-5fb9-9fe7-8ae33137b401",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "send_followup",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "suppress",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "3d43d9e0-74a8-56d0-a767-2f8930f24bb9",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "suppress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "complete",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "1a9e091b-5c48-5bda-8926-90619c719cce",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "complete",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a746f21e-fa52-597c-927e-6261cb68acfb",
+      "name": "Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3310ad6f-fdc7-5d5b-9352-fbb5a16e35b7",
+      "name": "Send first email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $json.last_message_id }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6b74e4f3-7c78-588c-a691-2d9807754cc6",
+      "name": "Reply in thread",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// New state for the row after this run's action. One update node writes it.\nconst p = $('Pick sends').item.json;\nconst nowIso = new Date().toISOString();\nif (p.action === 'suppress') return { json: { contact_key: p.contact_key, status: 'stopped_suppressed', updated_at: nowIso } };\nif (p.action === 'complete') return { json: { contact_key: p.contact_key, status: 'completed', updated_at: nowIso } };\nconst msgId = $json.id || $json.messageId || null;\nreturn { json: { contact_key: p.contact_key, step: p.next_step,\n  status: p.next_due_at ? 'active' : 'completed', next_due_at: p.next_due_at || nowIso,\n  last_sent_at: nowIso, thread_id: $json.threadId || p.thread_id || null, last_message_id: msgId, updated_at: nowIso } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "4aa745c0-519d-5a20-a717-4e73290b506a",
+      "name": "Advance state",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_sequence_state"
+        },
+        "operation": "update",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "contact_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.contact_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "057146b5-81fe-5762-b249-0b0c0eb7f3f3",
+      "name": "Save state",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Hourly on weekdays 8 to 17": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get suppression list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get suppression list": {
+      "main": [
+        [
+          {
+            "node": "Get due contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get due contacts": {
+      "main": [
+        [
+          {
+            "node": "Pick sends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick sends": {
+      "main": [
+        [
+          {
+            "node": "Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action": {
+      "main": [
+        [
+          {
+            "node": "Send first email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply in thread",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Advance state",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Advance state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send first email": {
+      "main": [
+        [
+          {
+            "node": "Advance state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Advance state": {
+      "main": [
+        [
+          {
+            "node": "Save state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply in thread": {
+      "main": [
+        [
+          {
+            "node": "Advance state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-06",
+      "tags": [
+        "outbound",
+        "P16",
+        "P10"
+      ]
+    }
+  },
+  "tags": []
+}

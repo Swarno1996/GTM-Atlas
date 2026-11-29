@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+      - name: Flows match their source
+        run: python tools/build_flows.py --check
+      - name: Generated docs are current
+        run: python tools/render_docs.py --check
+      - name: Lint every flow
+        run: python tools/validate_workflow.py flows/*/workflow.json
+      - name: Unit tests
+        run: pytest -q

@@ -1,0 +1,295 @@
+{
+  "name": "GTM-00b Silent workflow watch",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-00b Silent workflow watch\nFinds active flows that stopped running without failing. Missing runs never reach an error workflow, so this checks them daily.\n\n### Setup\n1. Create an n8n API key (Settings, n8n API) and a Header Auth credential X-N8N-API-KEY.\n2. Set n8n_base_url and expected_hours_json in Config: workflow name to the longest normal gap in hours.\n3. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 354,
+        "width": 520,
+        "color": 7
+      },
+      "id": "90f6ab7b-84c2-5668-9769-80807c7edbca",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "40 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "137cd8f2-aa61-5eb0-bbf8-5796d5003812",
+      "name": "Every weekday 07:40",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f7ebeda-a19b-5aa2-a20e-beffc086d5be",
+              "name": "n8n_base_url",
+              "value": "https://your-n8n.example.com",
+              "type": "string"
+            },
+            {
+              "id": "9508ced6-1d22-5076-aac7-3f23f104f947",
+              "name": "slack_channel",
+              "value": "#gtm-alerts",
+              "type": "string"
+            },
+            {
+              "id": "dae47a1d-cf38-5c61-999d-8cdbb96170a3",
+              "name": "expected_hours_json",
+              "value": "{\"GTM-06 Outbound sequence engine\": 2, \"GTM-07 Reply triage\": 1, \"GTM-11 Daily funnel digest\": 26, \"GTM-12 Hiring signal watch\": 26}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7b247f21-8001-527e-b5dc-911a8d9d649e",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.n8n_base_url }}/api/v1/workflows",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "active",
+              "value": "true"
+            },
+            {
+              "name": "limit",
+              "value": "250"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "ab82c673-ae56-5b11-a380-d52c02deb4cc",
+      "name": "Get active workflows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.n8n_base_url }}/api/v1/executions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "250"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "0f891b47-366e-51cc-852f-e36104881ab6",
+      "name": "Get recent executions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Active workflows that have not run inside their expected window. No failure, no error workflow alert:\n// this is the only place such a stop shows up.\nconst cfg = $('Config').first().json;\nconst expect = JSON.parse(cfg.expected_hours_json || '{}');\nconst wfs = ($('Get active workflows').first().json.data || []).filter((w) => w.active);\nconst runs = $('Get recent executions').first().json.data || [];\nconst last = {};\nfor (const r of runs) { const t = r.startedAt || r.stoppedAt; if (t && (!last[r.workflowId] || t > last[r.workflowId])) last[r.workflowId] = t; }\nconst now = Date.now();\nconst stale = [];\nfor (const w of wfs) {\n  const hours = expect[w.name];\n  if (!hours) continue;\n  const t = last[w.id] ? new Date(last[w.id]).getTime() : 0;\n  if (now - t > hours * 3600000) stale.push(`${w.name}: last run ${t ? new Date(t).toISOString() : 'never'} (expected every ${hours}h)`);\n}\nreturn [{ json: { stale_count: stale.length, text: stale.length ? `:warning: Silent workflows\\n${stale.join('\\n')}` : '' } }];\n"
+      },
+      "id": "b714eace-0d6c-548d-a2f9-f303eb6f66cb",
+      "name": "Find silent workflows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b5bb7c3b-2b66-5ae7-9296-9071f4f7700d",
+              "leftValue": "={{ $json.stale_count > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5beefb58-a741-5502-a984-225b7481b453",
+      "name": "Any silent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "61492ee7-7326-50e0-bd67-05dc9ecde7a9",
+      "name": "Alert the channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1560,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every weekday 07:40": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get active workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get active workflows": {
+      "main": [
+        [
+          {
+            "node": "Get recent executions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get recent executions": {
+      "main": [
+        [
+          {
+            "node": "Find silent workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find silent workflows": {
+      "main": [
+        [
+          {
+            "node": "Any silent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any silent?": {
+      "main": [
+        [
+          {
+            "node": "Alert the channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-00b",
+      "tags": [
+        "ops",
+        "P29"
+      ]
+    }
+  },
+  "tags": []
+}

@@ -1,0 +1,2261 @@
+{
+ "sources": [
+  "GTM-Atlas",
+  "awesome-n8n-templates",
+  "Zie619-n8n-workflows",
+  "kevork-N8N-GTM",
+  "josepino-competitor",
+  "vibe-local-market",
+  "open-source-gtm",
+  "n8n-platform",
+  "gtm-prospecting-engine",
+  "gtm-actions-practice"
+ ],
+ "concepts": [
+  "call-intelligence",
+  "champion-tracking",
+  "competitor-research",
+  "compliance-gdpr",
+  "content-marketing",
+  "crm-lookup-before-create",
+  "crm-sync",
+  "customer-success",
+  "dedupe-idempotency",
+  "deliverability",
+  "dialer-calling",
+  "email-verification",
+  "enrichment",
+  "enrichment-waterfall",
+  "error-handling",
+  "feedback-reviews",
+  "human-in-the-loop",
+  "icp-definition",
+  "inbound-capture",
+  "lead-scoring",
+  "list-building",
+  "llm-agent",
+  "llm-structured-output",
+  "local-market-research",
+  "meeting-booking",
+  "notifications",
+  "outreach-sequencing",
+  "owner-routing",
+  "personalization",
+  "rate-limits-batching",
+  "reply-classification",
+  "reporting-digest",
+  "scheduling",
+  "secrets-config",
+  "signals-intent",
+  "state-store",
+  "suppression",
+  "testing-mocks",
+  "webhook-security"
+ ],
+ "nodes": [
+  {
+   "id": "GTM-Atlas",
+   "type": "source",
+   "group": "GTM-Atlas",
+   "units": 451
+  },
+  {
+   "id": "awesome-n8n-templates",
+   "type": "source",
+   "group": "awesome-n8n-templates",
+   "units": 3920
+  },
+  {
+   "id": "Zie619-n8n-workflows",
+   "type": "source",
+   "group": "Zie619-n8n-workflows",
+   "units": 15826
+  },
+  {
+   "id": "kevork-N8N-GTM",
+   "type": "source",
+   "group": "kevork-N8N-GTM",
+   "units": 150
+  },
+  {
+   "id": "josepino-competitor",
+   "type": "source",
+   "group": "josepino-competitor",
+   "units": 49
+  },
+  {
+   "id": "vibe-local-market",
+   "type": "source",
+   "group": "vibe-local-market",
+   "units": 384
+  },
+  {
+   "id": "open-source-gtm",
+   "type": "source",
+   "group": "open-source-gtm",
+   "units": 166
+  },
+  {
+   "id": "n8n-platform",
+   "type": "source",
+   "group": "n8n-platform",
+   "units": 26
+  },
+  {
+   "id": "gtm-prospecting-engine",
+   "type": "source",
+   "group": "gtm-prospecting-engine",
+   "units": 287
+  },
+  {
+   "id": "gtm-actions-practice",
+   "type": "source",
+   "group": "gtm-actions-practice",
+   "units": 437
+  },
+  {
+   "id": "call-intelligence",
+   "type": "concept"
+  },
+  {
+   "id": "champion-tracking",
+   "type": "concept"
+  },
+  {
+   "id": "competitor-research",
+   "type": "concept"
+  },
+  {
+   "id": "compliance-gdpr",
+   "type": "concept"
+  },
+  {
+   "id": "content-marketing",
+   "type": "concept"
+  },
+  {
+   "id": "crm-lookup-before-create",
+   "type": "concept"
+  },
+  {
+   "id": "crm-sync",
+   "type": "concept"
+  },
+  {
+   "id": "customer-success",
+   "type": "concept"
+  },
+  {
+   "id": "dedupe-idempotency",
+   "type": "concept"
+  },
+  {
+   "id": "deliverability",
+   "type": "concept"
+  },
+  {
+   "id": "dialer-calling",
+   "type": "concept"
+  },
+  {
+   "id": "email-verification",
+   "type": "concept"
+  },
+  {
+   "id": "enrichment",
+   "type": "concept"
+  },
+  {
+   "id": "enrichment-waterfall",
+   "type": "concept"
+  },
+  {
+   "id": "error-handling",
+   "type": "concept"
+  },
+  {
+   "id": "feedback-reviews",
+   "type": "concept"
+  },
+  {
+   "id": "human-in-the-loop",
+   "type": "concept"
+  },
+  {
+   "id": "icp-definition",
+   "type": "concept"
+  },
+  {
+   "id": "inbound-capture",
+   "type": "concept"
+  },
+  {
+   "id": "lead-scoring",
+   "type": "concept"
+  },
+  {
+   "id": "list-building",
+   "type": "concept"
+  },
+  {
+   "id": "llm-agent",
+   "type": "concept"
+  },
+  {
+   "id": "llm-structured-output",
+   "type": "concept"
+  },
+  {
+   "id": "local-market-research",
+   "type": "concept"
+  },
+  {
+   "id": "meeting-booking",
+   "type": "concept"
+  },
+  {
+   "id": "notifications",
+   "type": "concept"
+  },
+  {
+   "id": "outreach-sequencing",
+   "type": "concept"
+  },
+  {
+   "id": "owner-routing",
+   "type": "concept"
+  },
+  {
+   "id": "personalization",
+   "type": "concept"
+  },
+  {
+   "id": "rate-limits-batching",
+   "type": "concept"
+  },
+  {
+   "id": "reply-classification",
+   "type": "concept"
+  },
+  {
+   "id": "reporting-digest",
+   "type": "concept"
+  },
+  {
+   "id": "scheduling",
+   "type": "concept"
+  },
+  {
+   "id": "secrets-config",
+   "type": "concept"
+  },
+  {
+   "id": "signals-intent",
+   "type": "concept"
+  },
+  {
+   "id": "state-store",
+   "type": "concept"
+  },
+  {
+   "id": "suppression",
+   "type": "concept"
+  },
+  {
+   "id": "testing-mocks",
+   "type": "concept"
+  },
+  {
+   "id": "webhook-security",
+   "type": "concept"
+  }
+ ],
+ "links": [
+  {
+   "source": "GTM-Atlas",
+   "target": "crm-sync",
+   "count": 61,
+   "samples": [
+    "| G-01 | **The CRM is the source of truth for people and accounts.** Sheets, Airtable and data tables hold flow state (sequence step, suppression, cursors), never the master record. | Two masters drift. Several sources l",
+    "| G-02 | **Look before you write, and write through one door.** Every company and contact write goes through one CRM guard ([C-01]). No flow creates records on its own. | Duplicates come from many writers, each with its ",
+    "| G-03 | **Spend credits last.** Free checks (filters, tier, cooldown, suppression, CRM lookup) run before any paid reveal or model call. | Credits spent on a customer or an opted out contact are waste and a compliance r"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "outreach-sequencing",
+   "count": 11,
+   "samples": [
+    "| G-01 | **The CRM is the source of truth for people and accounts.** Sheets, Airtable and data tables hold flow state (sequence step, suppression, cursors), never the master record. | Two masters drift. Several sources l",
+    "| G-06 | **State lives outside the execution.** Anything that must be remembered across hours or days (sequence step, last touch, seen ids) is stored in a table or the CRM. No execution waits for days. | A waiting execut",
+    "| I-08 | Cold inbound is nurtured, not dropped: it is enrolled in a sequence with its own state ([O-01]). |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "suppression",
+   "count": 13,
+   "samples": [
+    "| G-01 | **The CRM is the source of truth for people and accounts.** Sheets, Airtable and data tables hold flow state (sequence step, suppression, cursors), never the master record. | Two masters drift. Several sources l",
+    "| G-03 | **Spend credits last.** Free checks (filters, tier, cooldown, suppression, CRM lookup) run before any paid reveal or model call. | Credits spent on a customer or an opted out contact are waste and a compliance r",
+    "| G-11 | **Every touch respects the person.** Legal basis, opt out, suppression and send limits are checked by the flow, not remembered by a rep ([O-08], [C-06]). | Outbound law (GDPR, UWG in Germany, CAN-SPAM, PECR) app"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "state-store",
+   "count": 23,
+   "samples": [
+    "| G-01 | **The CRM is the source of truth for people and accounts.** Sheets, Airtable and data tables hold flow state (sequence step, suppression, cursors), never the master record. | Two masters drift. Several sources l",
+    "The Atlas flows use Webhook 2, Respond to Webhook 1.1, Schedule 1.2, HTTP Request 4.2, Code 2, If 2.2, Switch 3.2, Set 3.4, Remove Duplicates 2, Data Table 1.1, Execute Workflow 1.1, Gmail 2.1, Slack 2.3, Basic LLM Chain",
+    "| Google Sheets as the CRM (kevork, josepino, many awesome templates) | no owner, no history, no dedupe | [G-01] |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "lead-scoring",
+   "count": 19,
+   "samples": [
+    "| G-03 | **Spend credits last.** Free checks (filters, tier, cooldown, suppression, CRM lookup) run before any paid reveal or model call. | Credits spent on a customer or an opted out contact are waste and a compliance r",
+    "| G-09 | **One owner per job.** A job such as enrichment, the CRM write or scoring exists once, as a sub-workflow other flows call. | Copies diverge; the Zie619 collection holds 277 duplicate files inside itself. |",
+    "# 03 ICP and scoring"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "deliverability",
+   "count": 22,
+   "samples": [
+    "| G-04 | **Never invent data.** No guessed emails, no made up titles, no figures the model \"estimates\". Missing stays missing and is labelled. | A guessed address bounces, burns the domain and contacts a person who never",
+    "| G-11 | **Every touch respects the person.** Legal basis, opt out, suppression and send limits are checked by the flow, not remembered by a rep ([O-08], [C-06]). | Outbound law (GDPR, UWG in Germany, CAN-SPAM, PECR) app",
+    "| S-08 | Inbound tiers weigh intent over fit: a demo or pricing request from a fitting company is hot, a free mail domain is never hot ([I-04]). |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "testing-mocks",
+   "count": 11,
+   "samples": [
+    "| G-05 | **Decide in code, write in one place.** Branching logic lives in a Code node or a sub-workflow that can be tested with fixtures; the write is one node that applies the plan. A dry run is then one flag. | Logic s",
+    "[G-05] applies throughout: the outcome logic is planned in one Code node and applied by one HTTP node, which is why a dry run is one flag in GTM-08.",
+    "| A-05 | Pick the smallest model that passes the test set: a small model for classification and extraction, a larger one for research and long drafts. Keep a small labelled set per prompt and rerun it when the prompt or "
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "scheduling",
+   "count": 20,
+   "samples": [
+    "| G-07 | **Every flow fails loudly and is watched for silence.** Errors go to one error workflow ([E-10]); a daily digest alerts on zero ([M-01]); a watchdog alerts on flows that stopped running ([E-11]). | The worst fai",
+    "| R-06 | Weekly is enough for competitors; monthly for markets. Higher frequency costs credits and produces noise that trains people to ignore the brief. |",
+    "| X-02 | Report only what is new. Use Remove Duplicates across executions with a stable key (`ats:board:job_id`), so a daily watch posts today's news, not the whole board. |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "reporting-digest",
+   "count": 11,
+   "samples": [
+    "| G-07 | **Every flow fails loudly and is watched for silence.** Errors go to one error workflow ([E-10]); a daily digest alerts on zero ([M-01]); a watchdog alerts on flows that stopped running ([E-11]). | The worst fai",
+    "| R-02 | Keep snapshots and report the change. A brief that repeats last week's picture is not read. Store the last structured answer per competitor and lead with the fields that changed (GTM-01 `Parse and compare`). |",
+    "- josepino's competitor analysis is the cleanest starting point: Sheets list in, Perplexity per competitor, report out. It has no memory, so it cannot say what changed, and its report is written by a second model from th"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "error-handling",
+   "count": 28,
+   "samples": [
+    "| G-07 | **Every flow fails loudly and is watched for silence.** Errors go to one error workflow ([E-10]); a daily digest alerts on zero ([M-01]); a watchdog alerts on flows that stopped running ([E-11]). | The worst fai",
+    "| D-05 | A provider error is a miss, not a failure of the flow. Provider calls run with `onError: continueRegularOutput` and the normalizer records the error; the next provider is asked. |",
+    "| I-05 | Every hot and warm lead gets an owner and a dated task with an SLA (default 15 minutes hot, 4 hours warm). The alert carries the reason and the due time. |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "human-in-the-loop",
+   "count": 6,
+   "samples": [
+    "| G-08 | **The model writes and classifies; code counts and decides.** Scores, tiers, dates and CRM writes come from deterministic code. Models produce text, labels and extractions, inside a schema, behind a confidence g",
+    "| O-02 | Statuses are explicit: `active`, `replied`, `paused_review`, `stopped_unsubscribed`, `stopped_not_interested`, `stopped_suppressed`, `completed`. Only `active` rows send. |",
+    "| Y-04 | Map each category to one action: handoff (task plus alert), suppress, stop, snooze (`not_now` 60 days by default, out of office to the return date plus one day), human review. |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "dedupe-idempotency",
+   "count": 11,
+   "samples": [
+    "| G-09 | **One owner per job.** A job such as enrichment, the CRM write or scoring exists once, as a sub-workflow other flows call. | Copies diverge; the Zie619 collection holds 277 duplicate files inside itself. |",
+    "# 05 CRM hygiene: the guard, dedupe and suppression",
+    "| C-02 | Dedupe keys, in order. Company: normalized domain, then normalized name. Contact before reveal: first and last name on the matched account. Contact after reveal: email. Contact in the CRM: the CRM id. |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "owner-routing",
+   "count": 21,
+   "samples": [
+    "| G-09 | **One owner per job.** A job such as enrichment, the CRM write or scoring exists once, as a sub-workflow other flows call. | Copies diverge; the Zie619 collection holds 277 duplicate files inside itself. |",
+    "Patterns: P09 CRM guard and P10 suppression (flow GTM-04), P11 owner routing (with [06-inbound](06-inbound.md)).",
+    "| C-04 | Respect the stage. Outbound skips customers, evangelists and accounts with open deals (`hs_num_open_deals > 0`). Inbound never skips; it keeps the existing owner and flags the account. |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "enrichment",
+   "count": 15,
+   "samples": [
+    "| G-09 | **One owner per job.** A job such as enrichment, the CRM write or scoring exists once, as a sub-workflow other flows call. | Copies diverge; the Zie619 collection holds 277 duplicate files inside itself. |",
+    "# 04 Lists, enrichment and verification",
+    "| Hunter | native `Hunter` node, or HTTP with Query Auth `api_key` | email finder by name and domain |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "compliance-gdpr",
+   "count": 5,
+   "samples": [
+    "| G-11 | **Every touch respects the person.** Legal basis, opt out, suppression and send limits are checked by the flow, not remembered by a rep ([O-08], [C-06]). | Outbound law (GDPR, UWG in Germany, CAN-SPAM, PECR) app",
+    "1. Law, consent and the safety rules G-04, G-11",
+    "Germany is the strict case: under UWG section 7, advertising email needs prior express consent from businesses as well as consumers (narrow exception for existing customers in section 7(3)); a cold call to a business nee"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "icp-definition",
+   "count": 9,
+   "samples": [
+    "| G-12 | **Measure every decision.** Each run records what it decided and why (a ledger row, a CRM note, a log line). Reports are computed from that record. | Without it nobody can tell a bad provider from a bad ICP. |",
+    "# 03 ICP and scoring",
+    "| S-01 | Write the ICP as data: industries with points, size bands with points, countries with points, hard filters, signal weights, tier thresholds. It lives in config (GTM-02 `icp_json`), so a weight change is a config"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "competitor-research",
+   "count": 11,
+   "samples": [
+    "# 02 Research: competitors and markets",
+    "Patterns: P01 competitor brief (flow GTM-01), P02 local market scan (reference only).",
+    "| R-02 | Keep snapshots and report the change. A brief that repeats last week's picture is not read. Store the last structured answer per competitor and lead with the fields that changed (GTM-01 `Parse and compare`). |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "local-market-research",
+   "count": 4,
+   "samples": [
+    "Patterns: P01 competitor brief (flow GTM-01), P02 local market scan (reference only).",
+    "| R-04 | Compute market metrics in code before the model reads them. For local markets: review velocity over a fixed window, provider density per keyword, average rating and variance, opening hours gaps. The model then i",
+    "- The vibe-marketers local market flow is 85 nodes, mostly Merge nodes that recombine seven flattened views of one Apify dataset. Its value is the metric set (R-04), not the wiring. Rebuilt in the Atlas style it is one C"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "llm-agent",
+   "count": 3,
+   "samples": [
+    "| R-01 | Research answers come with sources. Use a search grounded model (Perplexity sonar, or a search tool plus a model) and keep the citations next to each claim. An uncited claim is marked unknown. |",
+    "| A-07 | Agents with tools are for open questions (research, a chat that must look things up). For a fixed pipeline, a chain with a parser is simpler, cheaper and testable. Of 361 awesome-n8n templates, about a third use",
+    "| Agent node for a fixed three step job | cost, latency and unpredictability without a benefit | [A-07] |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "signals-intent",
+   "count": 19,
+   "samples": [
+    "| R-03 | Ask for structure, not prose. A fixed schema (positioning, pricing, segments, launches, hiring focus, weaknesses, where we win) makes runs comparable and diffable. Prose goes in the email only. |",
+    "| R-05 | Research feeds selling, so close the loop: a \"where we win\" field per competitor, and hiring and launch changes written as signals ([X-01]) when they matter to targeting. |",
+    "| S-01 | Write the ICP as data: industries with points, size bands with points, countries with points, hard filters, signal weights, tier thresholds. It lives in config (GTM-02 `icp_json`), so a weight change is a config"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "feedback-reviews",
+   "count": 5,
+   "samples": [
+    "| R-04 | Compute market metrics in code before the model reads them. For local markets: review velocity over a fixed window, provider density per keyword, average rating and variance, opening hours gaps. The model then i",
+    "| O-10 | Stop on any reply. A reply of any kind sets the row to `replied` or a review status until triage decides ([Y-03]). |",
+    "| Y-04 | Map each category to one action: handoff (task plus alert), suppress, stop, snooze (`not_now` 60 days by default, out of office to the return date plus one day), human review. |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "list-building",
+   "count": 4,
+   "samples": [
+    "- The vibe-marketers local market flow is 85 nodes, mostly Merge nodes that recombine seven flattened views of one Apify dataset. Its value is the metric set (R-04), not the wiring. Rebuilt in the Atlas style it is one C",
+    "| D-01 | Every list row keeps its source and date (which scrape, which export, which provider). Data without provenance cannot be suppressed or deleted on request. |",
+    "| Cognism, Apollo, Clay | HTTP | Clay has no public table API: push to a Clay webhook and read back by webhook |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "customer-success",
+   "count": 2,
+   "samples": [
+    "[X-01]: 10-signals-expansion.md",
+    "# 10 Signals and expansion"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "secrets-config",
+   "count": 29,
+   "samples": [
+    "| S-01 | Write the ICP as data: industries with points, size bands with points, countries with points, hard filters, signal weights, tier thresholds. It lives in config (GTM-02 `icp_json`), so a weight change is a config",
+    "| Hunter | native `Hunter` node, or HTTP with Query Auth `api_key` | email finder by name and domain |",
+    "| Lusha | HTTP, Header Auth `api_key` | `GET /v2/person` (v2 is now marked legacy next to v3); answer in `contact.data.emailAddresses[]` and `contact.data.phoneNumbers[]`; skip numbers with `doNotCall: true` |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "enrichment-waterfall",
+   "count": 8,
+   "samples": [
+    "| S-07 | An LLM may give a second opinion on fit from unstructured text (a homepage, a job post) as a bounded integer with a one sentence reason. The rule score stays the fallback and the default; disagreement between th",
+    "Patterns: P05 list intake, P06 waterfall and P07 verification (flow GTM-03), P08 company records.",
+    "| D-04 | Waterfall, not parallel: ask providers in a fixed order and stop at the first valid result. Per contact, record every attempt (provider, got email, got phone, error). |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "inbound-capture",
+   "count": 29,
+   "samples": [
+    "| S-08 | Inbound tiers weigh intent over fit: a demo or pricing request from a fitting company is hot, a free mail domain is never hot ([I-04]). |",
+    "[I-04]: 06-inbound.md",
+    "| D-02 | Normalize keys at the door: domain without scheme, `www.` and path; email lower case; company name without legal form (GmbH, AG, SE, KG, Ltd, Inc); phone in E.164. Matching uses only normalized keys ([C-02]). |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "email-verification",
+   "count": 4,
+   "samples": [
+    "| D-07 | Verify before use. Emails pass a verifier (NeverBounce, ZeroBounce or the provider's own verified flag) before any send; `invalid` is dropped; `catch-all` is dropped by default (`accept_catch_all`). Phones pass ",
+    "| NeverBounce | HTTP, Query Auth `key` | single check; results `valid`, `invalid`, `catchall`, `disposable`, `unknown` |",
+    "| I-01 | Guard the payload at the door. Normalize field names from every form, ad and chat source into one shape; reject a lead without a valid email and a company domain with HTTP 400 and the missing fields. Never let e"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "webhook-security",
+   "count": 13,
+   "samples": [
+    "| Prospeo | HTTP, Header Auth `X-KEY` | `POST /enrich-person` with `only_verified_email`; answer in `person.email` (`status: VERIFIED`) and `person.mobile` (masked until `revealed`) |",
+    "| Lusha | HTTP, Header Auth `api_key` | `GET /v2/person` (v2 is now marked legacy next to v3); answer in `contact.data.emailAddresses[]` and `contact.data.phoneNumbers[]`; skip numbers with `doNotCall: true` |",
+    "| I-03 | Authenticate every webhook: header auth at minimum, an HMAC signature over the raw body with a timestamp window when the sender signs (P30). |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "rate-limits-batching",
+   "count": 3,
+   "samples": [
+    "| Dropcontact | native node | asynchronous batch: submit, then poll; use in batch flows, not per lead |",
+    "| C-03 | Upsert contacts by email (`batch/upsert` with `idProperty: email` in HubSpot); search companies by domain and create only on a miss. Two runs of the same input change nothing the second time. |",
+    "- Contact upsert: `POST /crm/v3/objects/contacts/batch/upsert` with `inputs: [{ idProperty: 'email', id, properties }]`."
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "notifications",
+   "count": 24,
+   "samples": [
+    "| I-05 | Every hot and warm lead gets an owner and a dated task with an SLA (default 15 minutes hot, 4 hours warm). The alert carries the reason and the due time. |",
+    "| O-04 | Follow-ups reply in the first email's thread (Gmail reply by message id), so the recipient sees one conversation. |",
+    "| Y-04 | Map each category to one action: handoff (task plus alert), suppress, stop, snooze (`not_now` 60 days by default, out of office to the return date plus one day), human review. |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "personalization",
+   "count": 2,
+   "samples": [
+    "Patterns: P16 stateful sequence (flow GTM-06), P15 grounded first line, P17 sequencer handoff.",
+    "| O-06 | Ground the first line in a fact about the prospect you can point to (their site, a job post, a signal with a date). No flattery, no invented familiarity. If there is no fact, use the plain template. |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "dialer-calling",
+   "count": 9,
+   "samples": [
+    "Germany is the strict case: under UWG section 7, advertising email needs prior express consent from businesses as well as consumers (narrow exception for existing customers in section 7(3)); a cold call to a business nee",
+    "# 09 Calls: dialer, outcomes and prep",
+    "Patterns: P20 call outcome write-back (flow GTM-08), P21 meeting prep (flow GTM-10), P22 transcript to next steps (reference)."
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "reply-classification",
+   "count": 5,
+   "samples": [
+    "| Y-02 | Clean before classifying: strip quoted history (`On ... wrote:`, `Am ... schrieb`), signatures and footers; classify only the newest message. |",
+    "| Y-03 | Classify into a closed set with a confidence: `interested`, `question`, `referral`, `not_now`, `not_interested`, `unsubscribe`, `out_of_office`, `other`. Structured output, temperature 0 ([A-02]). |",
+    "| Y-04 | Map each category to one action: handoff (task plus alert), suppress, stop, snooze (`not_now` 60 days by default, out of office to the return date plus one day), human review. |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "llm-structured-output",
+   "count": 3,
+   "samples": [
+    "| Y-03 | Classify into a closed set with a confidence: `interested`, `question`, `referral`, `not_now`, `not_interested`, `unsubscribe`, `out_of_office`, `other`. Structured output, temperature 0 ([A-02]). |",
+    "| A-02 | Every model output has a schema (Structured Output Parser or JSON schema response format), a closed set of labels where labels apply, temperature 0 for classification and extraction. |",
+    "The Atlas flows use Webhook 2, Respond to Webhook 1.1, Schedule 1.2, HTTP Request 4.2, Code 2, If 2.2, Switch 3.2, Set 3.4, Remove Duplicates 2, Data Table 1.1, Execute Workflow 1.1, Gmail 2.1, Slack 2.3, Basic LLM Chain"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "call-intelligence",
+   "count": 3,
+   "samples": [
+    "Patterns: P20 call outcome write-back (flow GTM-08), P21 meeting prep (flow GTM-10), P22 transcript to next steps (reference).",
+    "| [GTM-10 Meeting prep brief](gtm-10-meeting-prep-brief/README.md) | Thirty to ninety minutes before an external meeting, the rep gets a short brief built from CRM facts. | scheduleTrigger |",
+    "# GTM-10 Meeting prep brief"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "champion-tracking",
+   "count": 6,
+   "samples": [
+    "Patterns: P03 hiring signals (flow GTM-12), P23 champion job change (flow GTM-09), P24 account health (planned), P25 feedback mining (reference).",
+    "| X-05 | A champion who moves is two events: an open door at the new company and a risk at the old account. Both go to the owner the same day. |",
+    "| [GTM-09 Champion job change watch](gtm-09-champion-job-change-watch/README.md) | Weekly check of every champion's current employer. | scheduleTrigger |"
+   ]
+  },
+  {
+   "source": "GTM-Atlas",
+   "target": "content-marketing",
+   "count": 2,
+   "samples": [
+    "Patterns: P27 funnel digest (flow GTM-11), P26 content and social (catalog only).",
+    "| M-05 | Content and social automation (about 220 source workflows) is a neighbouring field. The Atlas links to it in the catalog and keeps its rules out; when a GTM flow needs content, it consumes a finished asset. |"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "llm-agent",
+   "count": 262,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/AI Agent To Chat With Files In Supabase Storage.json",
+    "Nodes: agent aggregate chatTrigger documentDefaultDataLoader embeddingsOpenAi extractFromFile httpRequest if lmChatOpenAi manualTrigger merge splitInBatches supabase switch textSplitterRecursiveCharacterTextSplitter tool",
+    "or watch set up video [10 min] [![Youtube Thumbnail](https://res.cloudinary.com/de9jgixzm/image/upload/v1739773273/Youtube%20Thumbs/Chat%20With%20FIles.png)](https://www.youtube.com/watch?v=glWUkdZe_3w)  / ![5min Logo](h"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "state-store",
+   "count": 205,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/AI Agent To Chat With Files In Supabase Storage.json",
+    "Nodes: agent aggregate chatTrigger documentDefaultDataLoader embeddingsOpenAi extractFromFile httpRequest if lmChatOpenAi manualTrigger merge splitInBatches supabase switch textSplitterRecursiveCharacterTextSplitter tool",
+    "or watch set up video [10 min] [![Youtube Thumbnail](https://res.cloudinary.com/de9jgixzm/image/upload/v1739773273/Youtube%20Thumbs/Chat%20With%20FIles.png)](https://www.youtube.com/watch?v=glWUkdZe_3w)  / ![5min Logo](h"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "rate-limits-batching",
+   "count": 64,
+   "samples": [
+    "Nodes: agent aggregate chatTrigger documentDefaultDataLoader embeddingsOpenAi extractFromFile httpRequest if lmChatOpenAi manualTrigger merge splitInBatches supabase switch textSplitterRecursiveCharacterTextSplitter tool",
+    "- Get All files (httpRequest v4.2) -> Loop Over Items",
+    "- If (if v2.2) -> Download[out0], Loop Over Items[out1]"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "testing-mocks",
+   "count": 39,
+   "samples": [
+    "- When clicking \u2018Test workflow\u2019 (manualTrigger v1) -> Get All Files",
+    "The default trigger is **\"When clicking 'Test workflow'\"**, allowing you to manually test the scenario.",
+    "You'll need to **select the one you prefer and enable it**.:  ### Schedule Trigger  This trigger checks at regular interval / ## WordPress - Get All Posts   This node is used for the **initial/test run**."
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "call-intelligence",
+   "count": 48,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/Airtable/AI Agent for project management and meetings with Airtable and Fireflies.json",
+    "NOTES: ### Replace API key for Fireflies  / ### Replace connections for Airtable and Google  / ### Scenario 2 - Create Tasks tool / ### Scenario 1 - AI agent / ### Replace OpenAI connection  / ### Set up steps  #### Prep",
+    "- [Fireflies](https://fireflies.ai/): For recording meetings."
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "inbound-capture",
+   "count": 183,
+   "samples": [
+    "Nodes: agent airtable executeWorkflowTrigger gmailTool googleCalendarTool httpRequest lmChatOpenAi splitOut toolWorkflow webhook",
+    "**Configure the Webhook**:   - Set up a webhook to capture meeting completion events and integrate it w / ![5min Logo](https://cflobdhpqwnoisuctsoc.supabase.co/storage/v1/object/public/my_storage/banner.png) ## AI Agent ",
+    "- Webhook (webhook v2) -> Get Meeting Content"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "secrets-config",
+   "count": 89,
+   "samples": [
+    "NOTES: ### Replace API key for Fireflies  / ### Replace connections for Airtable and Google  / ### Scenario 2 - Create Tasks tool / ### Scenario 1 - AI agent / ### Replace OpenAI connection  / ### Set up steps  #### Prep",
+    "**Create Recall.ai API key** 2.",
+    "Connect your OpenAi account (api key + org Id) 3."
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "notifications",
+   "count": 218,
+   "samples": [
+    "- Notify Client About Tasks (gmailTool v2.1) -> AI Agent[ai_tool]",
+    "Nodes: dateTime googleSheets httpRequest if lmChatOpenAi manualTrigger markdown noOp openAi scheduleTrigger set slack splitInBatches textClassifier webhook wordpress",
+    "# AI-Generated Summary Block for WordPress Posts - with OpenAI, WordPress, Google Sheets & Slack"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "content-marketing",
+   "count": 188,
+   "samples": [
+    "- Webhook (webhook v2) -> Get Meeting Content",
+    "- Get Meeting Content (httpRequest v4.2) -> AI Agent",
+    "url==https://api.openai.com/v1/files/{{ $json.data[0].attachments[0]?.file_id ?? $json.data[0].content.find(x=>x.type==\"image_file\")?.image_file.file_id }}/content | options={}"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "llm-structured-output",
+   "count": 61,
+   "samples": [
+    "Nodes: chainLlm chainSummarization extractFromFile formTrigger googleDrive googleSheets informationExtractor lmChatOpenAi merge outputParserStructured set",
+    "- Structured Output Parser (outputParserStructured v1.2) -> HR Expert[ai_outputParser]",
+    "- OpenAI Chat Model (lmChatOpenAi v1) -> Information Extractor[ai_languageModel]"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "reply-classification",
+   "count": 44,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/AI Customer feedback sentiment analysis.json",
+    "NOTES: ## Send customer feedback to OpenAI for sentiment analysis / ## Add new feedback to google sheets / ## Instructions 1.",
+    "- Merge sentiment with form content (merge v2.1) -> Add customer feedback to Google Sheets"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "feedback-reviews",
+   "count": 63,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/AI Customer feedback sentiment analysis.json",
+    "NOTES: ## Send customer feedback to OpenAI for sentiment analysis / ## Add new feedback to google sheets / ## Instructions 1.",
+    "Create a customer feedback form, use an existing one or use the one below as example."
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "scheduling",
+   "count": 79,
+   "samples": [
+    "Nodes: dateTime googleSheets httpRequest if lmChatOpenAi manualTrigger markdown noOp openAi scheduleTrigger set slack splitInBatches textClassifier webhook wordpress",
+    "You'll need to **select the one you prefer and enable it**.:  ### Schedule Trigger  This trigger checks at regular interval / ## WordPress - Get All Posts   This node is used for the **initial/test run**.",
+    "### \ud83d\udd39 In Production - Using the \"Schedule Trigger\"  You can continue using the **\"Loop Over Items\"** approach in production."
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "deliverability",
+   "count": 9,
+   "samples": [
+    "url==https://<your-domain.com>/wp-json/wp/v2/posts/{{ $('Loop Over Items').item.json.id }} | method=POST | options={}",
+    "NOTES: # Extract source-backed company website metadata with Apify  ## What it does  Accepts one bare company domain, runs Brainiall's public Company Enrichment Actor on Apify, and returns one semantically validated webs",
+    "- Run manually (manualTrigger v1) -> Set company domain"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "signals-intent",
+   "count": 35,
+   "samples": [
+    "NOTES: Automate the curation and sharing of trending GitHub discussions from Hacker News to Twitter and LinkedIn.",
+    "/ I crawl Hacker News and extract Github links.",
+    "url=https://news.ycombinator.com/ | options={\"response\": {\"response\": {\"neverError\": true, \"fullResponse\": true}}}"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "owner-routing",
+   "count": 44,
+   "samples": [
+    "/ Just pinging the owner that something is about to be posted and wait for 5 mins before final posting.",
+    "options={} | assignments={\"assignments\": [{\"id\": \"7263764b-8409-4cea-8db3-3278dd7ef9d8\", \"name\": \"=route\", \"type\": \"string\", \"value\": \"={{ $json.route }}\"}, {\"id\": \"55c3b207-2e98-4137-8413-f72cbff17986\", \"name\": \"query\",",
+    "- Set Route Email (set v3.4) -> Get Correspondance"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "list-building",
+   "count": 71,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/AI Powered Web Scraping with Jina, Google Sheets and OpenAI _ the EASY way.json",
+    "NOTES: ## Start here: Step-by Step Youtube Tutorial :star:  [![AI Powered Web Scraping : the EASY way with n8n and Jina.ai (no-code!)](https://img.youtube.com/vi/f3AJYXHirr8/sddefault.jpg)](https://youtu.be/f3AJYXHirr8) ",
+    "url=https://r.jina.ai/http://books.toscrape.com/catalogue/category/books/historical-fiction_4/index.html | options={\"allowUnauthorizedCerts\": true}"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "outreach-sequencing",
+   "count": 52,
+   "samples": [
+    "## This workflow has the following sequence:  1.",
+    "Let AI Agent Carry Out Follow-Up Actions [Read more about working with AI Agents](https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent)  The big difference between Basic LLM chains ",
+    "Source path: enescingoz_awesome-n8n-templates/Notion/Automate LinkedIn Outreach with Notion and OpenAI.json"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "reporting-digest",
+   "count": 36,
+   "samples": [
+    "# Podcast Digest",
+    "- Send Digest (gmail v2) -> .",
+    "- Format topic text & title (code v2) -> Send Digest"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "local-market-research",
+   "count": 6,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/AI Youtube Trend Finder Based On Niche.json",
+    "options={\"systemMessage\": \"=You help youtube creators find trending videos based on a specific niche.\\n\\nVerify if the user informed a niche before doing anything.",
+    "If not, then ask him for one by giving him s | sys==You help youtube creators find trending videos based on a specific niche."
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "email-verification",
+   "count": 32,
+   "samples": [
+    "Verify if the user informed a niche before doing anything.",
+    "Validation  Checks required fields: - customer_name - customer_email - items[] with label, quantity, unit_price  Applies defaults: - country: FR - currency: EUR - vat_rate: FR_200 - due_date: +30 days / ## 3.",
+    "- Send count-only receipt (httpRequest v4.2) -> Verify receipt accepted"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "icp-definition",
+   "count": 8,
+   "samples": [
+    "options={} | assignments={\"assignments\": [{\"id\": \"0b3c3d71-5627-4b8c-91f0-ac44eaedf196\", \"name\": \"prompt\", \"type\": \"string\", \"value\": \"=Persona: You are a instagram influencer.\\nContext: You receive a messages from your ",
+    "NOTES: ## Generate SEO Seed Keywords Using AI  This flow uses an AI node to generate Seed Keywords to focus SEO efforts on based on your ideal customer profile  **Outputs:**  - List of 20 Seed Keywords   **Pre-requisites",
+    "$0.02-0.05 for a run using Claude Sonnet 3.5 / **REQUIRED** Connect to your own AI API above / **REQUIRED** Set your Ideal Customer Profile before proceeding / **REQUIRED** Connect to your own database / GSheet / Airtabl"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "enrichment-waterfall",
+   "count": 13,
+   "samples": [
+    "options={\"fallback\": \"discard\"}",
+    "- Fallback Response (set v3.3) -> .",
+    "- Actions Router (switch v3) -> Create Calendar Event1[out0], Fallback Response[out1]"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "human-in-the-loop",
+   "count": 21,
+   "samples": [
+    "# Very simple Human in the loop system email with AI e IMAP",
+    "NOTES: Chain that summarizes the received email / Agent that retrieves business information from a vector database and processes the response / Convert email to Markdown format for better understanding of LLM models / If",
+    "- Approve Email (emailSend v2.1) -> Approved?"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "meeting-booking",
+   "count": 59,
+   "samples": [
+    "Provided the right tool exists, AI Agents can send emails, book flights and even order pizza!",
+    "- Send Email (emailSend v2.1) -> Book Meeting",
+    "- Book Meeting (openAi v1.7) -> update phone meeting time"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "enrichment",
+   "count": 16,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Automate SIEM Alert Enrichment with MITRE ATT&CK, Qdrant & Zendesk in n8n.json",
+    "Source path: enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/B2B Demo Lead Rescue Desk - Enrich Score Route and Escalate.json",
+    "# B2B Demo Lead Rescue Desk: Enrich, Score, Route, and SLA Escalate"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "error-handling",
+   "count": 56,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Automate SIEM Alert Enrichment with MITRE ATT&CK, Qdrant & Zendesk in n8n.json",
+    "text==Siem Alert Data: Alert: {{ $json.raw_subject }} Description: {{ $json.description }} | promptType=define | options={\"systemMessage\": \"You are a cybersecurity expert trained on MITRE ATT&CK and enterprise incident r",
+    "jsonSchemaExample={  \"ttp_identification\": {  \"alert_summary\": \"The alert indicates a check-in from the NetSupport RAT, a known Remote Access Trojan, suggesting command and control (C2) communication.\",  \"mitre_attack_"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "dedupe-idempotency",
+   "count": 57,
+   "samples": [
+    "/ ## Score and audit lead  Fetches submitted-page context, extracts title and meta signals, combines page intent with message, budget, timeline, and integration keywords, builds a dedupe key, and appends a complete audit",
+    "operation=removeItemsSeenInPreviousExecutions | options={}",
+    "Test healthy, empty, invalid and duplicate results."
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "lead-scoring",
+   "count": 4,
+   "samples": [
+    "options={} | assignments={\"assignments\": [{\"id\": \"subject\", \"name\": \"email_subject\", \"type\": \"string\", \"value\": \"={{ `[HOT ${$json.lead_score}] ${$json.company || $json.name || $json.email} - ${$json.intent_tags}` }}\"}, ",
+    "options={} | assignments={\"assignments\": [{\"id\": \"subject\", \"name\": \"email_subject\", \"type\": \"string\", \"value\": \"={{ `[REVIEW ${$json.lead_score}] ${$json.company || $json.name || $json.email}` }}\"}, {\"id\": \"body\", \"name",
+    "options={} | assignments={\"assignments\": [{\"id\": \"subject\", \"name\": \"email_subject\", \"type\": \"string\", \"value\": \"={{ `[NORMAL ${$json.lead_score}] ${$json.company || $json.email}` }}\"}, {\"id\": \"body\", \"name\": \"email_body"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "suppression",
+   "count": 4,
+   "samples": [
+    "- Lemlist - Unsubscribe (lemlist v1) -> .",
+    "operation=unsubscribe | resource=lead",
+    "text==Classify the [email_content] in one only of the following categories:   Categories=[\"Interested\", \"Out of office\", \"Unsubscribe\", \"Not interested\", \"Other\"]   - Interested is when the reply is positi | promptType=d"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "customer-success",
+   "count": 4,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/ClientFlow Lite - Client Onboarding Automation.json",
+    "# ClientFlow Lite \u2014 Simple Onboarding (Email + Log)",
+    "NOTES: ## ClientFlow Lite  Simplest onboarding: welcome email + sheet log. No Stripe, Calendar, or Slack. Perfect for solo freelancers."
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "crm-sync",
+   "count": 73,
+   "samples": [
+    "NOTES: # Create and send Pennylane invoices from webhook data  ## Who is this for  SMEs and freelancers using Pennylane who want to create invoices automatically from a CRM, form, or business application.",
+    "Any authorized CRM, form, or script can call this endpoint.",
+    "Nodes: code httpRequest markdown openAi pipedrive pipedriveTrigger slack"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "competitor-research",
+   "count": 3,
+   "samples": [
+    "/ ## Create the Tools (if not exists) / ## Map Competitors / ## Instructions  This automation enables you to just upload any Image (via Form) of a Logo Sheet, containing multiple Images of Products, most likely and bring",
+    "Source path: enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Watch competitor hiring across four ATS job boards.json",
+    "# Watch competitor hiring across four ATS job boards"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "webhook-security",
+   "count": 41,
+   "samples": [
+    "On **Extract metadata on Apify**, select an n8n **Header Auth** credenti",
+    "NOTES: ## Go to https://hn.algolia.com - filter by \"Ask HN: Who is hiring?\" (important with quotes for full match) - sort by date - Chrome Network Tab > find API call > click \"Copy as cURL\" - n8n HTTP node -> import cURL",
+    "**What it does** - Verifies the store webhook signature on the raw body, normalises the order and de-duplicates by order id."
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "dialer-calling",
+   "count": 7,
+   "samples": [
+    "Source path: enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Handling Appointment Leads and Follow-up With Twilio, Cal.com and AI.json",
+    "Nodes: agent airtable chainLlm lmChatOpenAi outputParserAutofixing outputParserStructured scheduleTrigger switch toolHttpRequest twilio twilioTrigger",
+    "Wait For Customer SMS [Read more about Twilio trigger](https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.twiliotrigger)  For this workflow, we'll use the"
+   ]
+  },
+  {
+   "source": "awesome-n8n-templates",
+   "target": "compliance-gdpr",
+   "count": 6,
+   "samples": [
+    "NOTES: ## Configure before the first run  Use only a support-call recording you are authorized to process and review applicable notice, consent, retention, and privacy requirements.",
+    "- Set authorized support call (set v3.4) -> Validate consent URL and limits",
+    "- Validate consent URL and limits (code v2) -> Transcribe support call on Apify"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "error-handling",
+   "count": 531,
+   "samples": [
+    "Nodes: googleSheets if set stopAndError typeformTrigger",
+    "- Error Handler (stopAndError v1) -> .",
+    "Nodes: airtable manualTrigger merge set stopAndError twitter"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "feedback-reviews",
+   "count": 101,
+   "samples": [
+    "# typeform feedback workflow",
+    "# Analyze the sentiment of feedback and send a message on Mattermost",
+    "NOTES: ## Send customer feedback to OpenAI for sentiment analysis / ## Add new feedback to google sheets / ## Instructions 1."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "inbound-capture",
+   "count": 594,
+   "samples": [
+    "# typeform feedback workflow",
+    "- Typeform Trigger (typeformTrigger v1) -> .",
+    "- Typeform Trigger (typeformTrigger v1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "state-store",
+   "count": 560,
+   "samples": [
+    "- Google Sheets (googleSheets v1) -> .",
+    "Nodes: airtable manualTrigger merge set stopAndError twitter",
+    "- get airtable list (airtable v1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "notifications",
+   "count": 660,
+   "samples": [
+    "Source path: Zie619_n8n-workflows/workflows/Slack/0008_Slack_Stripe_Create_Triggered.json",
+    "Nodes: hubspot if slack stopAndError stripeTrigger",
+    "# On new Stripe Invoice Payment update Hubspot and notify the team in Slack"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "crm-sync",
+   "count": 380,
+   "samples": [
+    "Nodes: hubspot if slack stopAndError stripeTrigger",
+    "# On new Stripe Invoice Payment update Hubspot and notify the team in Slack",
+    "- Update Deal to Paid (hubspot v1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "enrichment",
+   "count": 127,
+   "samples": [
+    "Nodes: clearbit manualTrigger stopAndError",
+    "# Look up a person using their email in Clearbit",
+    "- Clearbit (clearbit v1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "meeting-booking",
+   "count": 79,
+   "samples": [
+    "Source path: Zie619_n8n-workflows/workflows/Calendly/0039_Calendly_Notion_Automate_Triggered.json",
+    "- Calendly Trigger (calendlyTrigger v1) -> .",
+    "- Calendly Trigger (calendlyTrigger v1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "dedupe-idempotency",
+   "count": 93,
+   "samples": [
+    "operation=upsert | resource=contact",
+    "- Remove duplicate companies (itemLists v1) -> .",
+    "operation=upsert | resource=contact"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "outreach-sequencing",
+   "count": 94,
+   "samples": [
+    "Nodes: airtable cron dropcontact hubspot if lemlist phantombuster set stopAndError wait",
+    "- Lemlist (lemlist v1) -> .",
+    "Nodes: dropcontact googleSheets lemlist manualTrigger stopAndError"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "scheduling",
+   "count": 379,
+   "samples": [
+    "Nodes: airtable cron dropcontact hubspot if lemlist phantombuster set stopAndError wait",
+    "- Cron (cron v1) -> .",
+    "Nodes: cron hubspot merge pipedrive stopAndError"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "content-marketing",
+   "count": 535,
+   "samples": [
+    "# Create Email Campaign From LinkedIn Post Interactions",
+    "- LinkedIn Post Commenters (phantombuster v1) -> .",
+    "- LinkedIn Post Liker (phantombuster v1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "reply-classification",
+   "count": 92,
+   "samples": [
+    "- lead interested (if v1) -> .",
+    "# Analyze the sentiment of feedback and send a message on Mattermost",
+    "- lemlist - Mark as interested (httpRequest v2) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "secrets-config",
+   "count": 1249,
+   "samples": [
+    "url={{ $env.BASE_URL }} | options={}",
+    "url={{ $env.BASE_URL }} | options={}",
+    "url={{ $env.BASE_URL }} | options={\"response\": {\"response\": {\"fullResponse\": true, \"responseFormat\": \"text\"}}}"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "deliverability",
+   "count": 39,
+   "samples": [
+    "text==:warning: New Company with suspicious domain :warning: *Name: * {{$node[\"Get company information\"].json[\"properties\"][\"name\"][\"value\"]}} *Domain: * {{$node[\"Get company information\"].json[\"properties",
+    "- Try to load the domain (httpRequest v3) -> .",
+    "NOTES: # \ud83e\udd16 WordPress Blog Automation Workflow  ## \ud83d\udee0 SETUP (do once before running the flow)  ### 1 \u00b7 DOMAIN   Add one variable anywhere **before** the workflow starts (via Set node, `.env`, or instance config): ``` DOMAI"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "icp-definition",
+   "count": 25,
+   "samples": [
+    "NOTES: ### Find a different ideal buyer: In \"Datagma - Enrich Company\" node - change \"employeeTitle\" value with the keywords of your ideal buyer (-> Head of Marketing) / ### Refine lead results Here I am refining lead re",
+    "NOTES: ## Generate SEO Seed Keywords Using AI  This flow uses an AI node to generate Seed Keywords to focus SEO efforts on based on your ideal customer profile  **Outputs:**  - List of 20 Seed Keywords   **Pre-requisites",
+    "$0.02-0.05 for a run using Claude Sonnet 3.5 / **REQUIRED** Connect to your own AI API above / **REQUIRED** Set your Ideal Customer Profile before proceeding / **REQUIRED** Connect to your own database / GSheet / Airtabl"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "llm-agent",
+   "count": 387,
+   "samples": [
+    "Choose them yourself, some categories are not for AI Agent, like reviews or same / \ud83d\uddc3 Loads recently used categories from DB.",
+    "- AI Agent SEO Headings (noOp v1.9) -> .",
+    "- AI Agent SEO writer (noOp v1.9) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "owner-routing",
+   "count": 41,
+   "samples": [
+    "- Keep only requester owner email (set v1) -> .",
+    "- Get owner information of Pipedrive contact (httpRequest v2) -> .",
+    "- Add contact owner to ticket data (merge v1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "rate-limits-batching",
+   "count": 214,
+   "samples": [
+    "Nodes: cron functionItem httpRequest if itemLists merge noOp pipedrive set splitInBatches zendesk",
+    "- Process commenst per ticket (splitInBatches v1) -> .",
+    "url={{ $env.API_BASE_URL }} | options={\"batching\": {\"batch\": {\"batchSize\": 3}}}"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "crm-lookup-before-create",
+   "count": 9,
+   "samples": [
+    "- Search contact by email adress (zendesk v1) -> .",
+    "conditions={\"string\": [{\"value1\": \"={{ $node[\\\"HubSpot - Search company\\\"].json[\\\"properties\\\"][\\\"hs_lead_status\\\"][\\\"value\\\"] }}\", \"value2\": \"ATTEMPTED_TO_CONTACT\"}]}",
+    "- HubSpot - Search company (hubspot v1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "suppression",
+   "count": 17,
+   "samples": [
+    "- Lemlist - Unsubscribe (lemlist v1) -> .",
+    "operation=unsubscribe | resource=lead",
+    "# Unsubscribe Mautic contacts from automated unsubscribe emails"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "signals-intent",
+   "count": 81,
+   "samples": [
+    "- Lonescale - New  Job Intent (webhook v1) -> .",
+    "text=={{ $node[\"Lonescale - New  Job Intent\"].json[\"body\"][\"company_name\"] }} Sales Team is hiring a {{ $node[\"Lonescale - New  Job Intent\"].json[\"body\"][\"people_buying_signals_title\"] }}  Might be the rig",
+    "text=={{ $node[\"Lonescale - New  Job Intent\"].json[\"body\"][\"company_name\"] }} Sales Team is hiring a {{ $node[\"Lonescale - New  Job Intent\"].json[\"body\"][\"people_buying_signals_title\"] }}  Hubspot Record U"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "testing-mocks",
+   "count": 157,
+   "samples": [
+    "Here's how you can test the template:  1.",
+    "- When clicking \u2018Test workflow\u2019 (manualTrigger v1) -> .",
+    "Click on `Test Workflow` 3."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "enrichment-waterfall",
+   "count": 19,
+   "samples": [
+    "options={\"fallback\": \"discard\"}",
+    "/ \ud83d\udc47 Adjust this to your needs / Adjust this and make sure the right people are assigned for the criteria / Adjust this and make sure the right people are assigned for the criteria / \ud83d\udc48 This is the fallback.",
+    "- Fallback Response (set v3.3) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "call-intelligence",
+   "count": 143,
+   "samples": [
+    "NOTES: ## Chunk the transcript into several parts, and refine-summarize it  / ## Generate Questions and Topics from the summary and make sure the response follows required schema. / ## Ask Agent to research and explain e",
+    "text==Question: {{ $json.question }} Why: {{ $json.why }}  Context:  {{ $('Summarize Transcript').first().json.response.text }}  | promptType=define | options={}",
+    "- Podcast Episode Transcript (code v2) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "reporting-digest",
+   "count": 84,
+   "samples": [
+    "- Send Digest (gmail v2.1) -> .",
+    "- Email the Report (gmail v2.1) -> .",
+    "NOTES: ## Authentication Conversion requests must be authenticated. Please create  [ConvertAPI account to get authentication secret]({{ $env.API_BASE_URL }}  Create a query auth credential with __secret__ as name and you"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "dialer-calling",
+   "count": 18,
+   "samples": [
+    "Source path: Zie619_n8n-workflows/workflows/Twilio/0354_Twilio_Typeform_Send_Triggered.json",
+    "Nodes: set stopAndError twilio typeformTrigger",
+    "# Send Typeforms leads via Whatsapp (Twilio)"
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "list-building",
+   "count": 113,
+   "samples": [
+    "NOTES: ## Automate Email List Building with n8n and Hunter io  \ud83d\udca1 Read the [case study here]({{ $env.WEBHOOK_URL }}  \ud83d\udcfa Watch the [youtube tutorial here]({{ $env.WEBHOOK_URL }}   / ## Hunter io  You need to get a Hunter.io",
+    "NOTES: Add your API key here  1. Sign up here {{ $env.API_BASE_URL }}  2. Get your API key  3. Paste it the node / # Read me This workflow monitor G2 reviews URLS.   When a new review is published, it will:  - trigger a ",
+    "- Get G2 data with ScrapingBee (httpRequest v4.1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "email-verification",
+   "count": 31,
+   "samples": [
+    "- Verify email (hunter v1) -> .",
+    "- Verify professional email (code v2) -> .",
+    "- Verify email with Hunter (hunter v1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "competitor-research",
+   "count": 48,
+   "samples": [
+    "- Add your competitors here (code v2) -> .",
+    "jsCode=return [   {\"competitor\":\"zendesk\"},   {\"competitor\":\"intercom\"},   {\"competitor\":\"dixa\"} ]",
+    "### This workflow builds a competitor research agent using Exa.ai as a starting point."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "lead-scoring",
+   "count": 22,
+   "samples": [
+    "- if customer fit score > 60 (if v2) -> .",
+    "- if customer fit score > 60 (if v2) -> .",
+    "- if customer fit score > 60 (if v2) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "llm-structured-output",
+   "count": 132,
+   "samples": [
+    "- Structured Output Parser (noOp v1.2) -> .",
+    "- Structured Output Parser (noOp v1.1) -> .",
+    "- Structured Output Parser (noOp v1.2) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "webhook-security",
+   "count": 30,
+   "samples": [
+    "NOTES: ## Authentication Conversion requests must be authenticated. Please create  [ConvertAPI account to get authentication secret]({{ $env.API_BASE_URL }}  Create a query auth credential with __secret__ as name and you",
+    "NOTES: ## Authentication Conversion requests must be authenticated. Please create  [ConvertAPI account to get authentication secret]({{ $env.API_BASE_URL }}  Create a query auth credential with `secret` as name and your ",
+    "You should set up HTTP Header authentication in n8n with your Fastmail API credentials."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "customer-success",
+   "count": 11,
+   "samples": [
+    "- **Additional Settings**:       / ![5min Logo]({{ $env.WEBHOOK_URL }} ## Call analyzer with AssemblyAI transcription and OpenAI assistant integration **Made by [Mark Shcherbakov]({{ $env.WEBHOOK_URL }} from community [5",
+    "Split Form For Better User Experience [Learn more about the forms]({{ $env.WEBHOOK_URL }}  Onboarding is a great reason to split your big form into smaller ones.",
+    "Objective:  Streamline the onboarding process for new customers, ensuring they receive all necessary resources and support."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "local-market-research",
+   "count": 23,
+   "samples": [
+    "# Google Maps Email Scraper Template",
+    "/  ## \u26a0\ufe0f Note  A [video tutorial]({{ $env.WEBHOOK_URL }} for this workflow guide is available on my [Youtube channel]({{ $env.WEBHOOK_URL }} / ## Google Maps Automatic Email Scraper  This workflow automatically scrapes e",
+    "- Search Google Maps with query (httpRequest v4.2) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "human-in-the-loop",
+   "count": 47,
+   "samples": [
+    "Send Acknowledgement to User and Start Approval Process [Learn more about the Gmail node]({{ $env.WEBHOOK_URL }}  Once all form steps are concluded, we can send a notification to the requester via email and in the backgr",
+    "The approval process works in a separate execution so doesn't interrupt the user's form exper",
+    "- Wait for Approval (gmail v2.1) -> ."
+   ]
+  },
+  {
+   "source": "Zie619-n8n-workflows",
+   "target": "compliance-gdpr",
+   "count": 4,
+   "samples": [
+    "If the computed hash is identical to the one delivered the request is valid and can be processed / ## Mautic Segments The n8n Shopify node cannot Please make sure to select your segment on both nodes / ## Shopify  The n8",
+    "Examples from the Shopify Docs used in this workflow:  [Get the first ten customers with an enabled customer account]({{ $env.API_BASE_URL }}   [Mutation to update the Email Marketing consent]({{ $env.API_BASE_URL }} / #",
+    "- Marketing Consent - subscribed (graphql v1) -> ."
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "llm-agent",
+   "count": 7,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "inbound-capture",
+   "count": 4,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "llm-structured-output",
+   "count": 5,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "notifications",
+   "count": 16,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "email-verification",
+   "count": 12,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "reply-classification",
+   "count": 13,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "meeting-booking",
+   "count": 2,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "outreach-sequencing",
+   "count": 23,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "owner-routing",
+   "count": 2,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "signals-intent",
+   "count": 2,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "lead-scoring",
+   "count": 5,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "state-store",
+   "count": 4,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "personalization",
+   "count": 3,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "deliverability",
+   "count": 2,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "enrichment",
+   "count": 16,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "enrichment-waterfall",
+   "count": 2,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "kevork-N8N-GTM",
+   "target": "crm-sync",
+   "count": 3,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "josepino-competitor",
+   "target": "competitor-research",
+   "count": 13,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "josepino-competitor",
+   "target": "state-store",
+   "count": 6,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "josepino-competitor",
+   "target": "notifications",
+   "count": 5,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "josepino-competitor",
+   "target": "reporting-digest",
+   "count": 8,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "josepino-competitor",
+   "target": "rate-limits-batching",
+   "count": 4,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "llm-agent",
+   "count": 21,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "llm-structured-output",
+   "count": 9,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "competitor-research",
+   "count": 22,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "local-market-research",
+   "count": 42,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "feedback-reviews",
+   "count": 22,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "list-building",
+   "count": 16,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "content-marketing",
+   "count": 37,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "enrichment",
+   "count": 2,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "state-store",
+   "count": 10,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "deliverability",
+   "count": 2,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "dedupe-idempotency",
+   "count": 11,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "vibe-local-market",
+   "target": "reply-classification",
+   "count": 2,
+   "samples": [
+    "(text not reproduced: the source repository has no license)"
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "notifications",
+   "count": 3,
+   "samples": [
+    "A community directory of public repos for GTM teams and GTM engineers.",
+    "- [OroCRM](https://github.com/oroinc/crm-application) - CRM application for sales teams, accounts, and customer data.",
+    "- [Dittofeed](https://github.com/dittofeed/dittofeed) - Customer messaging automation across email, SMS, push, WhatsApp, and Slack."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "llm-agent",
+   "count": 6,
+   "samples": [
+    "This list covers products, agent skills, libraries, templates, and learning resources for sales, marketing, RevOps, customer success, and growth workflows.",
+    "- [Agent Skills](#agent-skills)",
+    "- [Rudder Agent Skills](https://github.com/rudderlabs/rudder-agent-skills) - Agent skills for tracking plans, transformations, profiles, and RudderStack operations."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "content-marketing",
+   "count": 10,
+   "samples": [
+    "- Content sections also require a verified license from the repo itself.",
+    "- [Listmonk](https://github.com/knadh/listmonk) - Newsletter and mailing list manager for self-hosted campaigns.",
+    "- [Mailtrain](https://github.com/Mailtrain-org/mailtrain) - Self-hosted newsletter platform for campaign sending and subscriber lists."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "crm-sync",
+   "count": 20,
+   "samples": [
+    "- [Frappe CRM](https://github.com/frappe/crm) - Open CRM for leads, contacts, pipelines, and account workflows.",
+    "[![GitHub stars](https://img.shields.io/github/stars/frappe/crm?style=social)](https://github.com/frappe/crm)",
+    "- [SuiteCRM](https://github.com/SuiteCRM/SuiteCRM) - Self-hosted CRM for sales, service, and marketing operations."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "outreach-sequencing",
+   "count": 4,
+   "samples": [
+    "- [Krayin CRM](https://github.com/krayin/laravel-crm) - Laravel CRM for lead, pipeline, contact, and follow-up management.",
+    "### Outreach & Engagement",
+    "- [Cold Outbound Skills](https://github.com/growthenginenowoslawski/coldoutboundskills) - Claude Code skills for cold email strategy, infrastructure, list building, copy, sending, and campaign iteration."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "compliance-gdpr",
+   "count": 2,
+   "samples": [
+    "- [Matomo](https://github.com/matomo-org/matomo) - Web and product analytics with self-hosted reporting and privacy controls.",
+    "- [Umami](https://github.com/umami-software/umami) - Privacy-focused web analytics with self-hosted dashboards and event tracking."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "owner-routing",
+   "count": 2,
+   "samples": [
+    "- [Jitsu](https://github.com/jitsucom/jitsu) - Segment-style event pipeline for routing customer and product data.",
+    "- [Greenware](https://github.com/eliasstravik/greenware) - Website form lead routing for Clay-powered backends."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "inbound-capture",
+   "count": 4,
+   "samples": [
+    "- [HeyForm](https://github.com/heyform/heyform) - Form builder for lead capture, surveys, and onboarding flows.",
+    "- [Greenware](https://github.com/eliasstravik/greenware) - Website form lead routing for Clay-powered backends.",
+    "- [Mold](https://github.com/eliasstravik/mold) - Webhook bridge for chaining Clay tables."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "customer-success",
+   "count": 2,
+   "samples": [
+    "- [HeyForm](https://github.com/heyform/heyform) - Form builder for lead capture, surveys, and onboarding flows.",
+    "- [Laudspeaker](https://github.com/laudspeaker/laudspeaker) - Customer engagement and onboarding platform. AGPLv3 core with an `ee/` directory."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "enrichment",
+   "count": 5,
+   "samples": [
+    "- [Greenware](https://github.com/eliasstravik/greenware) - Website form lead routing for Clay-powered backends.",
+    "- [Rowbound](https://github.com/eliasstravik/rowbound) - CLI and MCP server for Google Sheets enrichment workflows.",
+    "- [Wedge](https://github.com/eliasstravik/wedge) - Chrome extension for sending data into Clay."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "list-building",
+   "count": 3,
+   "samples": [
+    "- [Apollo Operator](https://github.com/jimmy-creatop/apollo-operator) - Claude Code skill system for Apollo outbound targeting, list building, sequences, deliverability, and iteration.",
+    "[![GitHub stars](https://img.shields.io/github/stars/jimmy-creatop/apollo-operator?style=social)](https://github.com/jimmy-creatop/apollo-operator)",
+    "- [Cold Outbound Skills](https://github.com/growthenginenowoslawski/coldoutboundskills) - Claude Code skills for cold email strategy, infrastructure, list building, copy, sending, and campaign iteration."
+   ]
+  },
+  {
+   "source": "open-source-gtm",
+   "target": "feedback-reviews",
+   "count": 2,
+   "samples": [
+    "- [SurveyJS](https://github.com/surveyjs/survey-library) - Form and survey library for lead capture and feedback flows.",
+    "- [Formbricks](https://github.com/formbricks/formbricks) - Survey and feedback platform. Mixed AGPLv3, MIT, and enterprise modules."
+   ]
+  },
+  {
+   "source": "n8n-platform",
+   "target": "crm-sync",
+   "count": 4,
+   "samples": [
+    "Webhook 2.3, Respond to Webhook 1.5, Schedule Trigger 1.4 (max), HTTP Request 4.5, Code 2, If 2.4, Switch 3.5, Filter 2.4, Merge 3.3, Set (Edit Fields) 3.5, Split in Batches (Loop Over Items) 3, Wait 1.2 (max), Remove Du",
+    "ActiveCampaign, Affinity, Airtop, Brandfetch, Brevo, Cal, Calendly, Clearbit, Copper, DataTable, Dropcontact, Freshdesk, FreshworksCrm, Hubspot, Hunter, Intercom, Lemlist, LinkedIn, Mailchimp, Mautic, Perplexity, Pipedri",
+    "Not native (HTTP Request or community node): Apollo, Lusha, Cognism, Clay, Prospeo, NeverBounce, ZeroBounce, Instantly, Smartlead, Dialfire, Apify (community node @apify/n8n-nodes-apify), Attio."
+   ]
+  },
+  {
+   "source": "n8n-platform",
+   "target": "state-store",
+   "count": 4,
+   "samples": [
+    "Webhook 2.3, Respond to Webhook 1.5, Schedule Trigger 1.4 (max), HTTP Request 4.5, Code 2, If 2.4, Switch 3.5, Filter 2.4, Merge 3.3, Set (Edit Fields) 3.5, Split in Batches (Loop Over Items) 3, Wait 1.2 (max), Remove Du",
+    "ActiveCampaign, Affinity, Airtop, Brandfetch, Brevo, Cal, Calendly, Clearbit, Copper, DataTable, Dropcontact, Freshdesk, FreshworksCrm, Hubspot, Hunter, Intercom, Lemlist, LinkedIn, Mailchimp, Mautic, Perplexity, Pipedri",
+    "- data table: built in table storage for state such as sequence step, last touch, suppression"
+   ]
+  },
+  {
+   "source": "n8n-platform",
+   "target": "inbound-capture",
+   "count": 3,
+   "samples": [
+    "Webhook 2.3, Respond to Webhook 1.5, Schedule Trigger 1.4 (max), HTTP Request 4.5, Code 2, If 2.4, Switch 3.5, Filter 2.4, Merge 3.3, Set (Edit Fields) 3.5, Split in Batches (Loop Over Items) 3, Wait 1.2 (max), Remove Du",
+    "ActiveCampaign, Affinity, Airtop, Brandfetch, Brevo, Cal, Calendly, Clearbit, Copper, DataTable, Dropcontact, Freshdesk, FreshworksCrm, Hubspot, Hunter, Intercom, Lemlist, LinkedIn, Mailchimp, Mautic, Perplexity, Pipedri",
+    "- webhook authentication: header auth, basic auth, or HMAC check in a Code node"
+   ]
+  },
+  {
+   "source": "n8n-platform",
+   "target": "outreach-sequencing",
+   "count": 3,
+   "samples": [
+    "ActiveCampaign, Affinity, Airtop, Brandfetch, Brevo, Cal, Calendly, Clearbit, Copper, DataTable, Dropcontact, Freshdesk, FreshworksCrm, Hubspot, Hunter, Intercom, Lemlist, LinkedIn, Mailchimp, Mautic, Perplexity, Pipedri",
+    "Not native (HTTP Request or community node): Apollo, Lusha, Cognism, Clay, Prospeo, NeverBounce, ZeroBounce, Instantly, Smartlead, Dialfire, Apify (community node @apify/n8n-nodes-apify), Attio.",
+    "- data table: built in table storage for state such as sequence step, last touch, suppression"
+   ]
+  },
+  {
+   "source": "n8n-platform",
+   "target": "enrichment",
+   "count": 3,
+   "samples": [
+    "ActiveCampaign, Affinity, Airtop, Brandfetch, Brevo, Cal, Calendly, Clearbit, Copper, DataTable, Dropcontact, Freshdesk, FreshworksCrm, Hubspot, Hunter, Intercom, Lemlist, LinkedIn, Mailchimp, Mautic, Perplexity, Pipedri",
+    "Not native (HTTP Request or community node): Apollo, Lusha, Cognism, Clay, Prospeo, NeverBounce, ZeroBounce, Instantly, Smartlead, Dialfire, Apify (community node @apify/n8n-nodes-apify), Attio.",
+    "- execute workflow: sub workflows for reusable steps such as enrichment waterfall or CRM upsert"
+   ]
+  },
+  {
+   "source": "n8n-platform",
+   "target": "error-handling",
+   "count": 2,
+   "samples": [
+    "- error workflow: a workflow starting with Error Trigger, set in workflow settings as errorWorkflow",
+    "- retry on fail and continue on fail settings per node; onError continueErrorOutput gives an error branch"
+   ]
+  },
+  {
+   "source": "n8n-platform",
+   "target": "dedupe-idempotency",
+   "count": 3,
+   "samples": [
+    "- remove duplicates: removeItemsSeenInPreviousExecutions for idempotent polling",
+    "- static data: $getWorkflowStaticData for cursors and small dedupe windows",
+    "- execute workflow: sub workflows for reusable steps such as enrichment waterfall or CRM upsert"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "notifications",
+   "count": 17,
+   "samples": [
+    "Nodes: code gmail httpRequest if scheduleTrigger set",
+    "jsCode=// Turn the engine's run result into one alert decision and one readable email. const r = $input.first().json; const o = r.outcomes || {}; const providers = Object.entries(r.provider_stats || {})   .m",
+    "- Needs attention? (if v2) -> Send ALERT[out0], Send run summary[out1]"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "scheduling",
+   "count": 14,
+   "samples": [
+    "Nodes: code gmail httpRequest if scheduleTrigger set",
+    "- Weekdays 07:00 (scheduleTrigger v1.2) -> Config",
+    "Nodes: code gmail httpRequest scheduleTrigger set"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "secrets-config",
+   "count": 11,
+   "samples": [
+    "- Weekdays 07:00 (scheduleTrigger v1.2) -> Config",
+    "- Config (set v3.4) -> Run prospecting",
+    "url=={{ $('Config').item.json.engineUrl }}/prospect | method=POST | options={\"timeout\": 300000}"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "error-handling",
+   "count": 12,
+   "samples": [
+    "jsCode=// Turn the engine's run result into one alert decision and one readable email. const r = $input.first().json; const o = r.outcomes || {}; const providers = Object.entries(r.provider_stats || {})   .m",
+    "- Needs attention? (if v2) -> Send ALERT[out0], Send run summary[out1]",
+    "options={} | conditions={\"options\": {\"caseSensitive\": true, \"leftValue\": \"\", \"typeValidation\": \"strict\"}, \"conditions\": [{\"id\": \"a4539e54-1d36-5880-9c67-f3c83ebd9ea3\", \"leftValue\": \"={{ $json.alert }}\", \"rightValue\": \"\","
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "inbound-capture",
+   "count": 14,
+   "samples": [
+    "Nodes: code httpRequest respondToWebhook set webhook",
+    "- Dialfire webhook (webhook v2) -> Config",
+    "jsCode=// Map a Dialfire webhook task payload onto the engine's call outcome contract. // Dialfire sends the contact's campaign fields. crm_contact_id is one of them because // the engine writes it when it l"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "crm-sync",
+   "count": 27,
+   "samples": [
+    "# GTM 02: Dialfire call outcome to CRM",
+    "- Map Dialfire fields (code v2) -> Write outcome to CRM",
+    "- Write outcome to CRM (httpRequest v4.2) -> Respond"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "dialer-calling",
+   "count": 26,
+   "samples": [
+    "# GTM 02: Dialfire call outcome to CRM",
+    "- Dialfire webhook (webhook v2) -> Config",
+    "options={} | path=gtm-call-outcome"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "reporting-digest",
+   "count": 12,
+   "samples": [
+    "# GTM 03: Daily funnel digest",
+    "- Config (set v3.4) -> Get funnel report",
+    "- Get funnel report (httpRequest v4.2) -> Format digest"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "testing-mocks",
+   "count": 8,
+   "samples": [
+    "| Data provider | `find_people(company)` free preview, `reveal(person)` paid | mock, Cognism, Lusha |",
+    "| CRM | `find_company`, `company_contacts`, `find_contact_by_email`, `create_company`, `create_contact`, `create_task`, `open_tasks` | mock (JSON file), HubSpot |",
+    "| Dialer | `push(task_name, record)`, `loaded_refs()` | mock (JSONL file), Dialfire |"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "enrichment",
+   "count": 4,
+   "samples": [
+    "| Data provider | `find_people(company)` free preview, `reveal(person)` paid | mock, Cognism, Lusha |",
+    "| Cognism | `gtm/providers/cognism.py`, search (free preview) then redeem (credit) | Written against the public docs. Search filter fields depend on your entitlement |",
+    "| Lusha | `gtm/providers/lusha.py`, Person API v2 | Written against the public docs |"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "icp-definition",
+   "count": 6,
+   "samples": [
+    "1. Hard filters and scoring (`icp.py`). Free.",
+    "8. Persona selection, then removal of people already on the account by name.",
+    "| Account exists and one persona is already a contact | Reveals only the missing persona and keeps the existing owner. |"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "lead-scoring",
+   "count": 7,
+   "samples": [
+    "1. Hard filters and scoring (`icp.py`). Free.",
+    "2. Tier gate from `routing.yaml`. Free.",
+    "Tier A needs 65. Maximum fit contributes 60, so tier A is unreachable without a live signal."
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "owner-routing",
+   "count": 5,
+   "samples": [
+    "2. Tier gate from `routing.yaml`. Free.",
+    "| Account exists and one persona is already a contact | Reveals only the missing persona and keeps the existing owner. |",
+    "| `gtm lookup <domain or name>` | Pull up an account in the CRM: stage, owner, contacts with ids, open tasks | `gtm/flows/crm_lookup.py` |"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "deliverability",
+   "count": 8,
+   "samples": [
+    "4. Suppression by domain. Free.",
+    "5. CRM account lookup by domain, then by normalized name. One CRM read.",
+    "| Company | normalized domain (scheme, `www.`, path removed) | company name with legal forms removed (GmbH, AG, SE, KG and others) |"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "suppression",
+   "count": 5,
+   "samples": [
+    "4. Suppression by domain. Free.",
+    "11. Suppression and CRM lookup by revealed email.",
+    "| Domain is on the suppression list | Skips before any credit is spent. |"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "enrichment-waterfall",
+   "count": 6,
+   "samples": [
+    "7. People preview from the first provider that returns any. Free.",
+    "10. Waterfall reveal with phone and email validation. Credits are spent here.",
+    "| Object | Key | Fallback |"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "email-verification",
+   "count": 4,
+   "samples": [
+    "10. Waterfall reveal with phone and email validation. Credits are spent here.",
+    "- Phone validation is a format check for DE, AT and CH numbers. It does not prove that a line is connected.",
+    "The rule across both: numbers and CRM writes come from code; the model only writes or classifies text, and its output passes the engine's validation before it touches the CRM."
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "signals-intent",
+   "count": 8,
+   "samples": [
+    "`total = 0.6 * fit + 0.4 * signal`, both on a 0 to 100 scale.",
+    "Fit is industry points plus size band points plus country points. Each signal contributes `weight * 0.5 ^ (age_days / half_life_days)`.",
+    "Tier A needs 65. Maximum fit contributes 60, so tier A is unreachable without a live signal."
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "content-marketing",
+   "count": 2,
+   "samples": [
+    "headers: {X-GTM-Secret: \"<stored as a secret>\", Content-Type: application/json}",
+    "headers: {X-GTM-Secret: \"<stored as a secret>\", Content-Type: application/json}"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "webhook-security",
+   "count": 5,
+   "samples": [
+    "headers: {X-GTM-Secret: \"<stored as a secret>\", Content-Type: application/json}",
+    "headers: {X-GTM-Secret: \"<stored as a secret>\"}",
+    "secret: required           # sent as X-Webhook-Secret or ?secret="
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "call-intelligence",
+   "count": 6,
+   "samples": [
+    "name: \"GTM L2: Call prep on demand\"",
+    "name: \"GTM L3: Call notes triage to CRM\"",
+    "| `gtm call-brief <contact>` | One screen call prep: why this account, who the person is, earlier calls, opener and questions | `gtm/flows/call_brief.py` |"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "reply-classification",
+   "count": 5,
+   "samples": [
+    "- name: Classify call",
+    "message: \"Could not classify the call with {{ call_logged.output.crm_contact_id }} ({{ classify_call.output.reason }}). Please set the outcome in the CRM.\"",
+    "| `not_interested` | Task closed, lead status UNQUALIFIED, nothing scheduled |"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "llm-structured-output",
+   "count": 2,
+   "samples": [
+    "structured_output: true",
+    "structured output with the schema below."
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "dedupe-idempotency",
+   "count": 3,
+   "samples": [
+    "| Contact email already exists in the CRM | Drops the contact instead of creating a duplicate. |",
+    "| `gtm prospect` | Full run: dedupe, reveal, write to CRM, create and assign SDR call tasks | `gtm/flows/prospect.py` |",
+    "Every outcome logs a note on the contact. A repeated `call_id` is ignored, so a dialer that retries its webhook does not create duplicate tasks."
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "outreach-sequencing",
+   "count": 2,
+   "samples": [
+    "| `no_answer` | Task closed, retry next business day, sequence stops after 3 attempts |",
+    "max_attempts: 3              # no answer this many times stops the sequence"
+   ]
+  },
+  {
+   "source": "gtm-prospecting-engine",
+   "target": "llm-agent",
+   "count": 7,
+   "samples": [
+    "**Langdock** ([`langdock/`](langdock/README.md)): three workflow build specs with the Agent instructions.",
+    "A weekly run where an Agent writes the update for the sales lead, a form any SDR can use to get a call brief, and a webhook where an Agent classifies free text call notes into an outcome, with a confidence gate before an",
+    "# Agent: Call notes triage"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "scheduling",
+   "count": 31,
+   "samples": [
+    "# GTM automation practice: a Python script on a GitHub Actions cron",
+    "You are building an n8n lead demo as plain Python that GitHub runs for you on a schedule. Similar pipeline, different runner. By the end you will have created a repo, pushed code, stored a secret, triggered a workflow by",
+    "| Daily digest at 09:00 Berlin, ALERT on zero leads | `scripts/daily_digest.py` on its own cron |"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "webhook-security",
+   "count": 10,
+   "samples": [
+    "You are building an n8n lead demo as plain Python that GitHub runs for you on a schedule. Similar pipeline, different runner. By the end you will have created a repo, pushed code, stored a secret, triggered a workflow by",
+    "* `env:` on the \"Run the script\" step is how secrets reach the script. `${{ secrets.ANTHROPIC_API_KEY }}` is empty until you create that secret in Step 8, and the script treats empty as \"skip the LLM\".",
+    "## Step 8: Add a secret and switch on LLM scoring"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "inbound-capture",
+   "count": 5,
+   "samples": [
+    "| Form trigger | rows you add to `data/leads.csv` |",
+    "2. Replace `notify()` with a Slack incoming webhook: one `requests.post` to a URL stored as a secret called `SLACK_WEBHOOK_URL`.",
+    "INBOX = DATA / \"leads.csv\"           # you add rows here (the \"form submissions\")"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "enrichment",
+   "count": 12,
+   "samples": [
+    "| Enrich and fit (LLM node) | `rule_score()` always, `llm_score()` only when `ANTHROPIC_API_KEY` exists |",
+    "5. Refresh the GitHub page. You should see all the files, and an **Actions** tab. Click it: both workflows are listed on the left (\"Enrich leads\", \"Daily digest\") because GitHub found the YAML files in `.github/workflows",
+    "Open `.github/workflows/enrich.yml`. Every line is commented, but here is the map:"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "owner-routing",
+   "count": 2,
+   "samples": [
+    "| Switch A / B / C plus fallback | `tier_for()` and the routing in `main()` |",
+    "Switch A/B/C        ->  tier_for() and the routing in main()"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "enrichment-waterfall",
+   "count": 2,
+   "samples": [
+    "| Switch A / B / C plus fallback | `tier_for()` and the routing in `main()` |",
+    "could not be parsed. The rule score is always the fallback."
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "state-store",
+   "count": 3,
+   "samples": [
+    "| Google Sheets append (Leads tab) | `data/leads_log.csv`, committed back to the repo by the workflow |",
+    "5. Move the state out of the repo into a Google Sheet or a small Postgres (Supabase or Neon free tiers), so several scripts can share it.",
+    "Google Sheets       ->  data/leads_log.csv (committed back to the repo)"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "notifications",
+   "count": 19,
+   "samples": [
+    "| Gmail tier A alert | `notify()` opens a GitHub issue (swap for Slack or email later) |",
+    "| Daily digest at 09:00 Berlin, ALERT on zero leads | `scripts/daily_digest.py` on its own cron |",
+    "* `permissions:` is what the built in `GITHUB_TOKEN` may do. `contents: write` lets the job commit the log, `issues: write` lets `notify()` open issues. Without this block the token is read only and both would fail with "
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "error-handling",
+   "count": 9,
+   "samples": [
+    "| Gmail tier A alert | `notify()` opens a GitHub issue (swap for Slack or email later) |",
+    "| Daily digest at 09:00 Berlin, ALERT on zero leads | `scripts/daily_digest.py` on its own cron |",
+    "The dead domain lead ends in tier C with `homepage unreachable (error: ConnectionError)` and the run still succeeds; this is the Lead 11 case from the demo, handled inside the script instead of by an error workflow."
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "lead-scoring",
+   "count": 26,
+   "samples": [
+    "| Gmail tier A alert | `notify()` opens a GitHub issue (swap for Slack or email later) |",
+    "What you should see: one line per lead with a tier, the URL, the HTTP status, a score and the reason. Then a summary line. Then look at the two files the run created:",
+    "The dead domain lead ends in tier C with `homepage unreachable (error: ConnectionError)` and the run still succeeds; this is the Lead 11 case from the demo, handled inside the script instead of by an error workflow."
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "reporting-digest",
+   "count": 17,
+   "samples": [
+    "| Daily digest at 09:00 Berlin, ALERT on zero leads | `scripts/daily_digest.py` on its own cron |",
+    "5. Refresh the GitHub page. You should see all the files, and an **Actions** tab. Click it: both workflows are listed on the left (\"Enrich leads\", \"Daily digest\") because GitHub found the YAML files in `.github/workflows",
+    "The digest workflow is the same skeleton with a different script and a daily cron."
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "crm-sync",
+   "count": 3,
+   "samples": [
+    "In production that becomes HubSpot, a database, or a Google Sheet, but the principle is the same.",
+    "* The runner has outbound internet, so it can call HubSpot, Lusha, Dialfire, Slack or Claude. It cannot receive webhooks; for those you need a small server or a serverless function, which is the next practice project.",
+    "3. Replace the CSV inbox with a HubSpot search (the snippet from our chat), and the CSV log with a HubSpot property write. The workflow file does not change at all; only the script does. That is the point of separating t"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "deliverability",
+   "count": 4,
+   "samples": [
+    "The dead domain lead ends in tier C with `homepage unreachable (error: ConnectionError)` and the run still succeeds; this is the Lead 11 case from the demo, handled inside the script instead of by an error workflow.",
+    "* **Issues** tab: any tier A lead opened an issue titled `Tier A lead: <name>`. With the starter leads there is none yet, so add a lead you expect to score A (a German industrial group with a `.de` domain is a good test,",
+    "domain = url.split(\"/\")[2]"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "testing-mocks",
+   "count": 14,
+   "samples": [
+    "Dry run, which scores but writes nothing:",
+    "Or copy `.env.example` to `.env`, set `DRY_RUN=true` in it, and run normally. The scripts load `.env` on your laptop; on the runner there is no `.env` and the values come from the workflow file instead.",
+    "* `on: workflow_dispatch:` adds a \"Run workflow\" button so you never have to wait for the clock while testing. The `dry_run` input becomes a checkbox."
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "secrets-config",
+   "count": 21,
+   "samples": [
+    "Or copy `.env.example` to `.env`, set `DRY_RUN=true` in it, and run normally. The scripts load `.env` on your laptop; on the runner there is no `.env` and the values come from the workflow file instead.",
+    "* `env:` on the \"Run the script\" step is how secrets reach the script. `${{ secrets.ANTHROPIC_API_KEY }}` is empty until you create that secret in Step 8, and the script treats empty as \"skip the LLM\".",
+    "1. Get an API key from https://console.anthropic.com (the script needs only a few cents of credit)."
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "signals-intent",
+   "count": 2,
+   "samples": [
+    "reasons.append(\"DACH signal\")",
+    "reasons.append(\"size signal\")"
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "icp-definition",
+   "count": 2,
+   "samples": [
+    "return score, \", \".join(reasons) or \"no ICP signals found\"",
+    "\"coaching to large enterprises. Ideal customer: industrial manufacturing, \""
+   ]
+  },
+  {
+   "source": "gtm-actions-practice",
+   "target": "content-marketing",
+   "count": 2,
+   "samples": [
+    "messages=[{\"role\": \"user\", \"content\": prompt}],",
+    "raw = message.content[0].text"
+   ]
+  }
+ ]
+}

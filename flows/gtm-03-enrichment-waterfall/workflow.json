@@ -1,0 +1,599 @@
+{
+  "name": "GTM-03 Enrichment waterfall",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-03 Enrichment waterfall\nSub-workflow. Asks providers in order and stops at the first verified result. No provider answer means no email: addresses are never guessed.\n\n### Setup\n1. Create credentials: Hunter (Query Auth api_key), Prospeo (Header Auth X-KEY), Lusha (Header Auth api_key), NeverBounce (Query Auth key).\n2. Reorder or remove providers by rewiring; each provider is one HTTP node plus one Normalize node.\n3. Input per item: first_name, last_name, domain, optional linkedin_url, need_phone (true for call lists).",
+        "height": 354,
+        "width": 520,
+        "color": 7
+      },
+      "id": "f25b5aea-5e68-5acb-9d2a-f2ff8ebd74b1",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "d6ab2ee4-ef80-5768-b49d-02260ce16e45",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3219207f-84d2-5d61-bf12-be4f0bbffd2a",
+              "name": "accept_catch_all",
+              "value": "false",
+              "type": "string"
+            },
+            {
+              "id": "8e822c4f-ae18-5355-86a0-44de1dcd2b6a",
+              "name": "require_verification",
+              "value": "true",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4de4abda-3790-56c4-b8c4-d50131e2bb36",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.hunter.io/v2/email-finder",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "={{ $('Start').item.json.domain }}"
+            },
+            {
+              "name": "first_name",
+              "value": "={{ $('Start').item.json.first_name }}"
+            },
+            {
+              "name": "last_name",
+              "value": "={{ $('Start').item.json.last_name }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "99a122e3-2413-5494-8888-3daebeeeae7d",
+      "name": "Ask Hunter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Shared by every provider step of the enrichment waterfall.\n// Reads the provider response in $json, keeps the contact state that entered this provider step,\n// and says whether this provider produced a usable email or phone.\nconst PROVIDER = 'hunter';\nconst start = $('Start').item.json;\nconst r = $json || {};\nconst prev = start.attempts || [];\n\n// Response shapes checked against the vendor docs in Nov 2026 (Hunter v2, Prospeo enrich-person, Lusha person v2).\n// Masked values (with *) and numbers flagged do-not-call are never used.\nfunction pick(provider, r) {\n  const clean = (v) => (typeof v === 'string' && !v.includes('*') ? v : null);\n  if (provider === 'hunter') return { email: clean(r.data?.email), phone: null };\n  if (provider === 'prospeo') {\n    const p = r.person || {};\n    return { email: p.email?.status === 'VERIFIED' && p.email?.revealed !== false ? clean(p.email.email) : null,\n      phone: p.mobile?.revealed === true ? clean(p.mobile.mobile) : null };\n  }\n  if (provider === 'lusha') {\n    const c = r.contact?.data || {};\n    const mail = (c.emailAddresses || []).find((e) => (e.emailType || e.type) !== 'private') || {};\n    const tel = (c.phoneNumbers || []).find((t) => t.doNotCall !== true) || {};\n    return { email: clean(mail.address || mail.email), phone: clean(tel.number) };\n  }\n  return { email: clean(r.email), phone: clean(r.phone) };\n}\n\nconst got = pick(PROVIDER, r);\nconst emailOk = typeof got.email === 'string' && /^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$/i.test(got.email);\nconst phone = got.phone ? String(got.phone).replace(/[^\\d+]/g, '') : null;\nconst phoneOk = !!phone && /^\\+?\\d{8,15}$/.test(phone);\nconst attempt = { provider: PROVIDER, email: emailOk, phone: phoneOk, error: r.error ? String(r.error.message || r.error).slice(0, 120) : null };\nreturn { json: { ...start, attempts: [...prev, attempt],\n  email: start.email || (emailOk ? got.email.toLowerCase() : null),\n  phone: start.phone || (phoneOk ? phone : null),\n  email_source: start.email_source || (emailOk ? PROVIDER : null),\n  phone_source: start.phone_source || (phoneOk ? PROVIDER : null),\n  found: !!(start.email || emailOk) && (!start.need_phone || !!(start.phone || phoneOk)) } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "90ba3fa9-a96e-5f6c-9b47-85cf057988f7",
+      "name": "Normalize Hunter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "36476ba4-96df-5254-93ef-16eb191b3337",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3207421d-8959-56c6-9fe8-bed48005ad54",
+      "name": "Hunter found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.prospeo.io/enrich-person",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ data: { first_name: $json.first_name, last_name: $json.last_name, company_website: $json.domain, linkedin_url: $json.linkedin_url || undefined }, only_verified_email: true, enrich_mobile: $json.need_phone === true }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "ff261410-227c-5e60-9af3-f8f6cf1fb7f1",
+      "name": "Ask Prospeo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Shared by every provider step of the enrichment waterfall.\n// Reads the provider response in $json, keeps the contact state that entered this provider step,\n// and says whether this provider produced a usable email or phone.\nconst PROVIDER = 'prospeo';\nconst start = $('Normalize Hunter').item.json;\nconst r = $json || {};\nconst prev = start.attempts || [];\n\n// Response shapes checked against the vendor docs in Nov 2026 (Hunter v2, Prospeo enrich-person, Lusha person v2).\n// Masked values (with *) and numbers flagged do-not-call are never used.\nfunction pick(provider, r) {\n  const clean = (v) => (typeof v === 'string' && !v.includes('*') ? v : null);\n  if (provider === 'hunter') return { email: clean(r.data?.email), phone: null };\n  if (provider === 'prospeo') {\n    const p = r.person || {};\n    return { email: p.email?.status === 'VERIFIED' && p.email?.revealed !== false ? clean(p.email.email) : null,\n      phone: p.mobile?.revealed === true ? clean(p.mobile.mobile) : null };\n  }\n  if (provider === 'lusha') {\n    const c = r.contact?.data || {};\n    const mail = (c.emailAddresses || []).find((e) => (e.emailType || e.type) !== 'private') || {};\n    const tel = (c.phoneNumbers || []).find((t) => t.doNotCall !== true) || {};\n    return { email: clean(mail.address || mail.email), phone: clean(tel.number) };\n  }\n  return { email: clean(r.email), phone: clean(r.phone) };\n}\n\nconst got = pick(PROVIDER, r);\nconst emailOk = typeof got.email === 'string' && /^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$/i.test(got.email);\nconst phone = got.phone ? String(got.phone).replace(/[^\\d+]/g, '') : null;\nconst phoneOk = !!phone && /^\\+?\\d{8,15}$/.test(phone);\nconst attempt = { provider: PROVIDER, email: emailOk, phone: phoneOk, error: r.error ? String(r.error.message || r.error).slice(0, 120) : null };\nreturn { json: { ...start, attempts: [...prev, attempt],\n  email: start.email || (emailOk ? got.email.toLowerCase() : null),\n  phone: start.phone || (phoneOk ? phone : null),\n  email_source: start.email_source || (emailOk ? PROVIDER : null),\n  phone_source: start.phone_source || (phoneOk ? PROVIDER : null),\n  found: !!(start.email || emailOk) && (!start.need_phone || !!(start.phone || phoneOk)) } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "68ebc413-e00e-521b-b54d-e30423a8e6e9",
+      "name": "Normalize Prospeo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bebee965-cfc5-52ee-a18f-3d27d89bcbf4",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1cdb70a9-d2f4-5443-86c2-d4af4d2c72ff",
+      "name": "Prospeo found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.lusha.com/v2/person",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "firstName",
+              "value": "={{ $json.first_name }}"
+            },
+            {
+              "name": "lastName",
+              "value": "={{ $json.last_name }}"
+            },
+            {
+              "name": "companyDomain",
+              "value": "={{ $json.domain }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "da5f50d8-0112-5d97-abbe-505f80c2c396",
+      "name": "Ask Lusha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Shared by every provider step of the enrichment waterfall.\n// Reads the provider response in $json, keeps the contact state that entered this provider step,\n// and says whether this provider produced a usable email or phone.\nconst PROVIDER = 'lusha';\nconst start = $('Normalize Prospeo').item.json;\nconst r = $json || {};\nconst prev = start.attempts || [];\n\n// Response shapes checked against the vendor docs in Nov 2026 (Hunter v2, Prospeo enrich-person, Lusha person v2).\n// Masked values (with *) and numbers flagged do-not-call are never used.\nfunction pick(provider, r) {\n  const clean = (v) => (typeof v === 'string' && !v.includes('*') ? v : null);\n  if (provider === 'hunter') return { email: clean(r.data?.email), phone: null };\n  if (provider === 'prospeo') {\n    const p = r.person || {};\n    return { email: p.email?.status === 'VERIFIED' && p.email?.revealed !== false ? clean(p.email.email) : null,\n      phone: p.mobile?.revealed === true ? clean(p.mobile.mobile) : null };\n  }\n  if (provider === 'lusha') {\n    const c = r.contact?.data || {};\n    const mail = (c.emailAddresses || []).find((e) => (e.emailType || e.type) !== 'private') || {};\n    const tel = (c.phoneNumbers || []).find((t) => t.doNotCall !== true) || {};\n    return { email: clean(mail.address || mail.email), phone: clean(tel.number) };\n  }\n  return { email: clean(r.email), phone: clean(r.phone) };\n}\n\nconst got = pick(PROVIDER, r);\nconst emailOk = typeof got.email === 'string' && /^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$/i.test(got.email);\nconst phone = got.phone ? String(got.phone).replace(/[^\\d+]/g, '') : null;\nconst phoneOk = !!phone && /^\\+?\\d{8,15}$/.test(phone);\nconst attempt = { provider: PROVIDER, email: emailOk, phone: phoneOk, error: r.error ? String(r.error.message || r.error).slice(0, 120) : null };\nreturn { json: { ...start, attempts: [...prev, attempt],\n  email: start.email || (emailOk ? got.email.toLowerCase() : null),\n  phone: start.phone || (phoneOk ? phone : null),\n  email_source: start.email_source || (emailOk ? PROVIDER : null),\n  phone_source: start.phone_source || (phoneOk ? PROVIDER : null),\n  found: !!(start.email || emailOk) && (!start.need_phone || !!(start.phone || phoneOk)) } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "9a0e388b-6d6c-53d0-b568-b09dffb6a844",
+      "name": "Normalize Lusha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3c028238-45ec-5581-92a9-8eed64e30cc3",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "75e442bd-0962-5de1-a791-b4409564b7de",
+      "name": "Lusha found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2600,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "95431b46-f1eb-5090-9ba3-5bb530592995",
+      "name": "Collect result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3e9aebeb-033a-5a3c-811c-e1e9cd71a87e",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "08e35d54-6cca-5ba0-b6cd-c04c3af8f363",
+      "name": "Has an email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.neverbounce.com/v4/single/check",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "cadf4d42-04ac-5e59-8b8a-3777a1869c61",
+      "name": "Verify with NeverBounce",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3380,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// After verification. Only verified or accept_all emails leave the waterfall.\n// Never invent an email: a contact without a verified address returns email = null.\nconst c = $('Collect result').item.json;\nconst v = $json || {};\nconst status = v.result || (c.email ? 'unverified' : 'none');\nconst cfg = $('Config').first().json;\nconst keep = ['valid'].concat(cfg.accept_catch_all === 'true' ? ['catchall'] : [], cfg.require_verification === 'false' ? ['unverified'] : []);\nconst email = c.email && keep.includes(status) ? c.email : null;\nreturn { json: { ...c, email, email_status: status, callable: !!c.phone,\n  outcome: email || c.phone ? 'enriched' : 'not_found' } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "1062c644-5604-59a9-ab47-5df696e1d80e",
+      "name": "Finalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3640,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Ask Hunter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Hunter": {
+      "main": [
+        [
+          {
+            "node": "Normalize Hunter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Hunter": {
+      "main": [
+        [
+          {
+            "node": "Hunter found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter found?": {
+      "main": [
+        [
+          {
+            "node": "Collect result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Prospeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Prospeo": {
+      "main": [
+        [
+          {
+            "node": "Normalize Prospeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Prospeo": {
+      "main": [
+        [
+          {
+            "node": "Prospeo found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prospeo found?": {
+      "main": [
+        [
+          {
+            "node": "Collect result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Lusha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Lusha": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lusha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lusha": {
+      "main": [
+        [
+          {
+            "node": "Lusha found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lusha found?": {
+      "main": [
+        [
+          {
+            "node": "Collect result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect result": {
+      "main": [
+        [
+          {
+            "node": "Has an email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has an email?": {
+      "main": [
+        [
+          {
+            "node": "Verify with NeverBounce",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify with NeverBounce": {
+      "main": [
+        [
+          {
+            "node": "Finalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-03",
+      "tags": [
+        "enrichment",
+        "P06",
+        "P07"
+      ]
+    }
+  },
+  "tags": []
+}

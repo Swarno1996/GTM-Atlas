@@ -1,0 +1,310 @@
+{
+  "name": "GTM-01 Competitor brief",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-01 Competitor brief\nWeekly cited brief on each competitor, with what changed since last week first. Snapshots are kept, so change is measured, not guessed.\n\n### Setup\n1. Create data table gtm_competitors (see flows/DATA_TABLES.md) and add your competitors.\n2. Create a Perplexity credential and pick it on Research competitor.\n3. Set our_company, our_offer and brief_to in Config.\n4. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 406,
+        "width": 520,
+        "color": 7
+      },
+      "id": "6ce69b25-385d-5e33-a132-6ab80b147655",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "50 6 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "5216f3f3-c69b-568a-978d-19401140366d",
+      "name": "Every Monday 06:50",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "995a6305-a355-50de-8741-7e5e5630cfeb",
+              "name": "our_company",
+              "value": "Your company",
+              "type": "string"
+            },
+            {
+              "id": "c4f15d47-880e-5f70-995a-142da78fec43",
+              "name": "our_offer",
+              "value": "what you sell, in one line",
+              "type": "string"
+            },
+            {
+              "id": "b8ad9706-ca3d-5261-831e-be6d7aff1105",
+              "name": "brief_to",
+              "value": "sales-leads@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ba47cfb3-dfa0-50b4-997c-eb337683b3e2",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_competitors"
+        },
+        "operation": "get",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "active",
+              "condition": "isTrue",
+              "keyValue": ""
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "b3f8aeb4-880e-574c-ae88-752a032b21a4",
+      "name": "Get competitors",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.perplexity.ai/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "perplexityApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'sonar-pro', temperature: 0, response_format: { type: 'json_schema', json_schema: { schema: {\"type\": \"object\", \"properties\": {\"positioning\": {\"type\": \"string\"}, \"pricing\": {\"type\": \"string\"}, \"target_segments\": {\"type\": \"string\"}, \"hiring_focus\": {\"type\": \"string\"}, \"weaknesses\": {\"type\": \"string\"}, \"where_we_win\": {\"type\": \"string\"}, \"recent_launches\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}} } }, messages: [ { role: 'system', content: 'You are a competitive intelligence analyst. Use only facts you can cite. Write unknown when a fact is not public.' }, { role: 'user', content: `Competitor: ${$json.name} (${$json.domain}). Our company: ${$('Config').first().json.our_company}, which sells ${$('Config').first().json.our_offer}. Describe the competitor now: positioning, public pricing, target segments, launches in the last 90 days, hiring focus, weaknesses customers mention, and where we win against them.` } ] }) }}",
+        "options": {
+          "timeout": 120000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          }
+        }
+      },
+      "id": "1fa31df0-7c2b-52cc-96a7-4ca9a91138db",
+      "name": "Research competitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Parse the research answer, keep its citations, and compare with the last snapshot.\nconst comp = $('Get competitors').item.json;\nconst r = $json;\nlet data = {};\ntry { data = JSON.parse(r.choices?.[0]?.message?.content || '{}'); } catch (e) { data = { parse_error: String(e.message) }; }\nconst prevRaw = comp.last_snapshot_json || '{}';\nlet prev = {}; try { prev = JSON.parse(prevRaw); } catch (e) { prev = {}; }\nconst fields = ['positioning', 'pricing', 'target_segments', 'recent_launches', 'hiring_focus', 'weaknesses'];\nconst changed = fields.filter((f) => JSON.stringify(data[f] ?? null) !== JSON.stringify(prev[f] ?? null) && prev[f] !== undefined);\nreturn { json: { name: comp.name, domain: comp.domain, snapshot: data, citations: r.citations || r.search_results?.map((s) => s.url) || [],\n  changed_fields: changed, first_run: Object.keys(prev).length === 0, snapshot_json: JSON.stringify(data), checked_at: new Date().toISOString() } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "04fb36c6-fcc2-59f0-8788-03aae9c6c6dc",
+      "name": "Parse and compare",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_competitors"
+        },
+        "operation": "update",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "domain",
+              "condition": "eq",
+              "keyValue": "={{ $json.domain }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "last_snapshot_json": "={{ $json.snapshot_json }}",
+            "last_checked_at": "={{ $json.checked_at }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "306b9778-d201-570b-adb5-48a31b55945d",
+      "name": "Save snapshot",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One email for all competitors: what changed first, then the current picture, with sources.\nconst rows = $input.all().map((i) => i.json);\nconst our = $('Config').first().json.our_company;\nconst esc = (s) => String(s ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));\nconst changed = rows.filter((i) => i.changed_fields.length);\nlet html = `<h2>Competitor brief for ${esc(our)}</h2>`;\nhtml += changed.length ? `<h3>Changed since last run</h3><ul>${changed.map((i) => `<li><b>${esc(i.name)}</b>: ${i.changed_fields.join(', ')}</li>`).join('')}</ul>` : '<p>No changes since the last run.</p>';\nfor (const i of rows) {\n  const s = i.snapshot || {};\n  html += `<h3>${esc(i.name)}</h3><p><b>Positioning:</b> ${esc(s.positioning)}<br><b>Pricing:</b> ${esc(s.pricing)}<br><b>Recent:</b> ${esc([].concat(s.recent_launches || []).join('; '))}<br><b>Where we win:</b> ${esc(s.where_we_win)}</p>`;\n  if (i.citations.length) html += `<p style=\"font-size:12px\">Sources: ${i.citations.slice(0, 5).map((u) => `<a href=\"${esc(u)}\">${esc(String(u).replace(/^https?:\\/\\//, '').slice(0, 40))}</a>`).join(' · ')}</p>`;\n}\nreturn [{ json: { subject: `Competitor brief: ${changed.length} changed of ${rows.length}`, html } }];\n"
+      },
+      "id": "038e390c-dbf9-5c23-8dbe-7fda00c6bf63",
+      "name": "Build brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Config').first().json.brief_to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "163fa8b7-c14e-5fc0-b6a9-2240c8e02d39",
+      "name": "Send brief",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday 06:50": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get competitors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get competitors": {
+      "main": [
+        [
+          {
+            "node": "Research competitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research competitor": {
+      "main": [
+        [
+          {
+            "node": "Parse and compare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse and compare": {
+      "main": [
+        [
+          {
+            "node": "Save snapshot",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build brief": {
+      "main": [
+        [
+          {
+            "node": "Send brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-01",
+      "tags": [
+        "research",
+        "P01"
+      ]
+    }
+  },
+  "tags": []
+}

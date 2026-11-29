@@ -1,0 +1,576 @@
+{
+  "name": "GTM-05 Inbound speed to lead",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-05 Inbound speed to lead\nWebsite and form leads: guard the payload, answer the caller at once, dedupe, write the CRM through GTM-04, tier, and put a task with an SLA in front of the owner.\n\n### Setup\n1. Create a Header Auth credential for the webhook (your form sends it).\n2. Import GTM-04 and set its id on CRM guard.\n3. Set owner_ids (HubSpot owner ids, comma separated), hot_intents and slack_channel in Config.\n4. Create data table gtm_sequence_state for the nurture branch.\n5. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 458,
+        "width": 520,
+        "color": 7
+      },
+      "id": "b91af11f-fd21-5953-a152-e495d3781f07",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gtm-inbound",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "74f180f3-9b57-5938-89db-ade460a4a6d2",
+      "name": "Lead webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// One shape for every form, ad and chat source, plus the intake guard.\n// A payload without an email and a company domain is rejected with 400 instead of travelling on.\nconst b = $json.body || $json;\nconst pick = (...keys) => { for (const k of keys) { const v = b[k] ?? b.fields?.[k]; if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim(); } return ''; };\nconst email = pick('email', 'work_email', 'Email').toLowerCase();\nlet domain = pick('company_domain', 'website', 'domain').toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0];\nconst FREE = ['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com', 'gmx.de', 'web.de', 't-online.de', 'proton.me'];\nconst emailDomain = email.split('@')[1] || '';\nif (!domain && emailDomain && !FREE.includes(emailDomain)) domain = emailDomain;\nconst missing = [];\nif (!/^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$/i.test(email)) missing.push('email');\nif (!domain) missing.push('company_domain');\nconst intent = pick('form', 'form_type', 'intent').toLowerCase() || 'contact';\nreturn { json: {\n  valid: missing.length === 0, missing,\n  lead: { email, first_name: pick('first_name', 'firstname', 'name').split(' ')[0], last_name: pick('last_name', 'lastname'),\n    title: pick('job_title', 'title'), phone: pick('phone'), company: pick('company', 'company_name'), domain,\n    employees: Number(pick('employees', 'company_size').replace(/\\D/g, '')) || null, country: pick('country').toUpperCase(),\n    intent, message: pick('message', 'comments').slice(0, 2000), source: pick('utm_source', 'source') || 'website',\n    free_email: FREE.includes(emailDomain) },\n  received_at: new Date().toISOString() } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "8a3c5361-92ad-5b8d-8640-f22b88b7283e",
+      "name": "Normalize and guard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3def46a2-e12d-5f0f-a96e-aa796bd3ba0b",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bd19c802-ec34-5b07-8b1f-094dfb9c6495",
+      "name": "Payload valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, status: 'accepted' } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "f1fa021b-4343-58e5-9ffc-a1efa36d0d38",
+      "name": "Reply 202 accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, missing: $json.missing } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "7d02ada7-2ab6-5c4b-aa5d-93446911a0a4",
+      "name": "Reply 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.lead.email }}:{{ $now.toFormat('yyyy-LL-dd') }}",
+        "options": {
+          "scope": "node",
+          "historySize": 20000
+        }
+      },
+      "id": "f18214a7-3ee7-5456-8ce3-420e05632e45",
+      "name": "Once per lead per day",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27e9e639-878a-5d00-b33a-544afe0a7586",
+              "name": "owner_ids",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "2154e46c-1f6a-577e-af00-3a429a0fd08e",
+              "name": "hot_intents",
+              "value": "demo,pricing,trial",
+              "type": "string"
+            },
+            {
+              "id": "e7fcfcc7-35a0-547d-b930-d2c75947730b",
+              "name": "min_employees",
+              "value": 200,
+              "type": "number"
+            },
+            {
+              "id": "76d0937d-157a-5141-abe8-a7ad0c007dd6",
+              "name": "countries",
+              "value": "DE,AT,CH",
+              "type": "string"
+            },
+            {
+              "id": "bc298a94-4fdd-5c8a-9df9-cb58cfb025b4",
+              "name": "slack_channel",
+              "value": "#inbound-hot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "841f5283-223c-5087-a490-becd3b8043cc",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ mode: 'inbound', company: { name: $('Normalize and guard').item.json.lead.company, domain: $('Normalize and guard').item.json.lead.domain }, contact: $('Normalize and guard').item.json.lead }) }}",
+        "options": {}
+      },
+      "id": "f147e971-ab09-58c6-b75c-41a9eb123f5a",
+      "name": "Shape for CRM guard",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SET_ID_OF:GTM-04 CRM guard (HubSpot)"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "5bfca98b-0392-5cf4-8efe-ba0060fc040b",
+      "name": "CRM guard",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Tier the inbound lead and choose the owner. Intent beats fit for inbound:\n// a demo request from a fitting company is hot; a free email address never is.\n// One webhook call carries one lead, so first() is the lead of this execution.\nconst cfg = $('Config').first().json;\nconst lead = $('Normalize and guard').first().json.lead;\nconst crm = $json;\nconst reps = String(cfg.owner_ids || '').split(',').map((s) => s.trim()).filter(Boolean);\nconst hotIntents = String(cfg.hot_intents || 'demo,pricing,trial').split(',');\nlet fit = 0;\nif (lead.employees >= Number(cfg.min_employees || 0)) fit += 1;\nif (!cfg.countries || String(cfg.countries).split(',').includes(lead.country)) fit += 1;\nif (lead.title && /(head|vp|director|chief|c[eo]o|lead|leiter)/i.test(lead.title)) fit += 1;\nconst hotIntent = hotIntents.includes(lead.intent);\nconst tier = lead.free_email ? 'cold' : hotIntent && fit >= 2 ? 'hot' : hotIntent || fit >= 2 ? 'warm' : 'cold';\nconst hash = [...lead.email].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);\nconst owner = crm.owner_id || (reps.length ? reps[hash % reps.length] : null);\nconst slaMinutes = { hot: 15, warm: 240, cold: null }[tier];\nreturn { json: { ...lead, tier, fit_points: fit, owner_id: owner, contact_id: crm.contact_id, company_id: crm.company_id,\n  crm_action: crm.action, crm_reason: crm.reason,\n  task_due: slaMinutes ? new Date(Date.now() + slaMinutes * 60000).toISOString() : null } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "81a39379-a46b-5e02-9ba0-5008e32447ae",
+      "name": "Tier and owner",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "hot",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "4621c103-83e2-5250-945f-a7579e1887b8",
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "warm",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "de005c9f-d0b4-54be-93aa-131d4c860f3b",
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "warm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "cold",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "a4f904fb-8060-526b-b9bd-37ae0110e96d",
+                    "leftValue": "={{ $json.tier }}",
+                    "rightValue": "cold",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fe50c5e0-6faa-5807-a83b-ffec6a4607e9",
+      "name": "Route by tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/tasks",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { hs_task_subject: `${$json.tier === 'hot' ? 'HOT' : 'Inbound'} ${$json.intent}: ${$json.first_name} ${$json.last_name} (${$json.company || $json.domain})`, hs_task_body: $json.message, hs_timestamp: $json.task_due, hs_task_priority: $json.tier === 'hot' ? 'HIGH' : 'MEDIUM', hs_task_type: 'CALL', hubspot_owner_id: $json.owner_id || undefined }, associations: [ { to: { id: $json.contact_id }, types: [ { associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 204 } ] } ] }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "e7c351b0-876e-54b8-9519-596a1af520e0",
+      "name": "Task with SLA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2600,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "=:fire: Hot inbound ({{ $('Tier and owner').item.json.intent }}): {{ $('Tier and owner').item.json.first_name }} {{ $('Tier and owner').item.json.last_name }}, {{ $('Tier and owner').item.json.title }} at {{ $('Tier and owner').item.json.company || $('Tier and owner').item.json.domain }}. Task due {{ $('Tier and owner').item.json.task_due }}.",
+        "otherOptions": {}
+      },
+      "id": "d65b61a1-72ce-5ad1-99f1-b89749e1516b",
+      "name": "Alert owner channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_sequence_state"
+        },
+        "operation": "upsert",
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "contact_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contact_key": "={{ $json.email }}",
+            "email": "={{ $json.email }}",
+            "first_name": "={{ $json.first_name }}",
+            "company": "={{ $json.company || $json.domain }}",
+            "campaign": "inbound-nurture",
+            "step": "0",
+            "status": "active",
+            "next_due_at": "={{ $now.plus(1, 'day').toISO() }}",
+            "owner_id": "={{ $json.owner_id }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "20de2dc9-a602-5752-8faa-8632e31226ea",
+      "name": "Enroll in nurture",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2600,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Lead webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize and guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize and guard": {
+      "main": [
+        [
+          {
+            "node": "Payload valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payload valid?": {
+      "main": [
+        [
+          {
+            "node": "Reply 202 accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply 202 accepted": {
+      "main": [
+        [
+          {
+            "node": "Once per lead per day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Once per lead per day": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Shape for CRM guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape for CRM guard": {
+      "main": [
+        [
+          {
+            "node": "CRM guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM guard": {
+      "main": [
+        [
+          {
+            "node": "Tier and owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tier and owner": {
+      "main": [
+        [
+          {
+            "node": "Route by tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by tier": {
+      "main": [
+        [
+          {
+            "node": "Task with SLA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Task with SLA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enroll in nurture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task with SLA": {
+      "main": [
+        [
+          {
+            "node": "Alert owner channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-05",
+      "tags": [
+        "inbound",
+        "P13",
+        "P11"
+      ]
+    }
+  },
+  "tags": []
+}

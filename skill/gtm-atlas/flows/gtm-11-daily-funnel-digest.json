@@ -1,0 +1,266 @@
+{
+  "name": "GTM-11 Daily funnel digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-11 Daily funnel digest\nEvery weekday morning: new contacts, new deals and meetings in the last 24 hours. Zero or below minimum is an ALERT, which catches the failures that never throw.\n\n### Setup\n1. Create HubSpot and Slack credentials.\n2. Set minimums_json and slack_channel in Config.\n3. Set this flow's error workflow to GTM-00 Error alerts (workflow settings).",
+        "height": 354,
+        "width": 520,
+        "color": 7
+      },
+      "id": "1bb92be0-05c1-51f4-bb9a-aef579f0ac19",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "50 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "40eab442-0b1b-5d82-b445-95ab3c6f0e5e",
+      "name": "Weekdays 07:50",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8c4ae53f-d51b-5ad7-b29d-6448f6a76669",
+              "name": "slack_channel",
+              "value": "#gtm-daily",
+              "type": "string"
+            },
+            {
+              "id": "f97642b4-d4c8-56ec-a1b9-e07eb6059841",
+              "name": "minimums_json",
+              "value": "{\"new_contacts\": 5}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7761ea57-4275-5415-bf9e-bce4047fd904",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [ { filters: [ { propertyName: 'createdate', operator: 'GTE', value: String(Date.now() - 86400000) } ] } ], limit: 1 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "cf525e5c-bd73-54ba-80f4-0c70bd9a9d6a",
+      "name": "Contacts created",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/deals/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [ { filters: [ { propertyName: 'createdate', operator: 'GTE', value: String(Date.now() - 86400000) } ] } ], limit: 1 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "3f9eed01-0041-5697-b0c1-57445fa67d64",
+      "name": "Deals created",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/meetings/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [ { filters: [ { propertyName: 'hs_createdate', operator: 'GTE', value: String(Date.now() - 86400000) } ] } ], limit: 1 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "215425b1-c1ad-531b-a1d5-8ef6594dfc01",
+      "name": "Meetings booked",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Daily funnel digest. Zero is an alert, not a quiet day: silent failures show up here.\nconst cfg = $('Config').first().json;\nconst n = (node) => Number($(node).first().json.total ?? 0);\nconst m = { new_contacts: n('Contacts created'), new_deals: n('Deals created'), meetings: n('Meetings booked') };\nconst mins = JSON.parse(cfg.minimums_json || '{}');\nconst low = Object.entries(mins).filter(([k, v]) => (m[k] ?? 0) < v).map(([k, v]) => `${k} ${m[k]} below ${v}`);\nconst alert = m.new_contacts === 0 || low.length > 0;\nconst text = `${alert ? ':rotating_light: ALERT' : ':white_check_mark: Funnel'} for the last 24 hours\\n`\n  + `New contacts: ${m.new_contacts}\\nNew deals: ${m.new_deals}\\nMeetings booked: ${m.meetings}`\n  + (low.length ? `\\nBelow minimum: ${low.join('; ')}` : '');\nreturn [{ json: { ...m, alert, text } }];\n"
+      },
+      "id": "0c600ff1-661a-57f9-92d8-363e1a582993",
+      "name": "Build digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "260ce689-1c8c-522f-83b8-e635e8023a9e",
+      "name": "Post digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1560,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Weekdays 07:50": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Contacts created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contacts created": {
+      "main": [
+        [
+          {
+            "node": "Deals created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deals created": {
+      "main": [
+        [
+          {
+            "node": "Meetings booked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meetings booked": {
+      "main": [
+        [
+          {
+            "node": "Build digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build digest": {
+      "main": [
+        [
+          {
+            "node": "Post digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-11",
+      "tags": [
+        "reporting",
+        "P27"
+      ]
+    }
+  },
+  "tags": []
+}

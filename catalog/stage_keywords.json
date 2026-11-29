@@ -1,0 +1,16 @@
+{
+ "S01-market-research": "competitor|market research|swot|market analysis|local market|industry research|pricing page|battlecard",
+ "S02-list-building": "lead gen|lead generation|google maps|apollo|scrap(e|er|ing) (leads|businesses|linkedin|google)|prospect list|build (a )?list|apify|phantombuster|yellow pages|leads? (scraper|finder)|find (leads|prospects)",
+ "S03-enrichment": "enrich|clearbit|hunter|dropcontact|lusha|cognism|clay|prospeo|people data|company data|firmographic|uplead|brandfetch",
+ "S04-verification": "neverbounce|zerobounce|verify email|email validation|validate email|bounce|dedup|duplicate",
+ "S05-scoring": "lead scor|score lead|qualif|bant|icp|fit score|rate leads|tier",
+ "S06-crm-sync": "hubspot|pipedrive|salesforce|zoho crm|zohocrm|copper|agile ?crm|freshworks|close\\.?com|attio|twenty|crm|deal|contact (sync|create|update)",
+ "S07-outreach": "cold (email|outreach)|outreach|follow.?up|sequence|lemlist|instantly|smartlead|woodpecker|mailchimp|sendinblue|brevo|activecampaign|drip|campaign|personali[sz]ed email|outbound|\\bgtm\\b|sales automation",
+ "S08-reply-meeting": "reply|replies|calendly|cal\\.com|book(ing)? (a )?meeting|schedul(e|ing) (a )?meeting|appointment|inbox (triage|classif)|classify email|email classif",
+ "S09-inbound": "typeform|jotform|form submission|web ?form|inbound|speed to lead|website lead|lead capture|landing page|chatbot.*lead|qualify.*(whatsapp|chat)|demo request",
+ "S10-content-social": "linkedin post|social media|twitter|instagram|seo|blog|newsletter|content (creation|generator|calendar)|youtube|tiktok|wordpress",
+ "S11-signals": "job change|funding|news monitor|intent|signal|website visitor|rb2b|hiring|job posting|tech stack|monitor (competitor|mentions)|alert.*(mention|brand)",
+ "S12-call-meeting-intel": "call (notes|summary|prep|transcript)|meeting (notes|summary|prep|minutes)|transcri|gong|fireflies|zoom|sales call|discovery call",
+ "S13-customer-success": "churn|nps|onboarding|customer success|support ticket|zendesk|freshdesk|intercom|helpdesk|feedback|review|renewal|upsell|champion|health score",
+ "S14-revops-reporting": "pipeline report|dashboard|kpi|digest|weekly report|daily report|funnel|forecast|analytics report|metrics"
+}

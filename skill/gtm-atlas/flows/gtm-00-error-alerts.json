@@ -1,0 +1,142 @@
+{
+  "name": "GTM-00 Error alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-00 Error alerts\nEvery GTM flow points its error workflow here. One readable Slack alert per failed execution.\n\n### Setup\n1. Create a Slack credential and pick it on Alert the channel.\n2. Set slack_channel in Config.\n3. In every other GTM flow: Settings, Error workflow, choose this one.",
+        "height": 354,
+        "width": 520,
+        "color": 7
+      },
+      "id": "25738f15-ad94-5f11-959c-3ffa58c4305e",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "318b4390-ff65-55cd-9322-dbcd883b7ae3",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d699e099-b5ce-5d1c-8342-64158de3c33d",
+              "name": "slack_channel",
+              "value": "#gtm-alerts",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a545a75c-8073-53c7-b9f4-a1b93d058c48",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Error workflow: one readable alert with the failing node, the message and a link.\nconst ev = $('On workflow error').first().json;\nconst e = ev.execution || {};\nconst w = ev.workflow || {};\nconst t = ev.trigger || {};\nconst node = e.lastNodeExecuted || t.error?.node?.name || 'unknown node';\nconst msg = e.error?.message || t.error?.message || 'no message';\nreturn { json: { text: `:x: *${w.name || 'Workflow'}* failed at *${node}*\\n${msg}\\n${e.url || ''}`.trim(),\n  workflow: w.name || null, node, message: msg, url: e.url || null, mode: e.mode || null } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "c0218b9c-a3ce-5659-a5d6-b3d49d078dc4",
+      "name": "Format alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Config').first().json.slack_channel }}"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "f57f2bdd-0fe4-5c24-990b-5462ed39931f",
+      "name": "Alert the channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        780,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Format alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format alert": {
+      "main": [
+        [
+          {
+            "node": "Alert the channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-00",
+      "tags": [
+        "ops",
+        "P28"
+      ]
+    }
+  },
+  "tags": []
+}

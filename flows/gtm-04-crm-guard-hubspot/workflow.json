@@ -1,0 +1,471 @@
+{
+  "name": "GTM-04 CRM guard (HubSpot)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GTM-04 CRM guard (HubSpot)\nSub-workflow. The only place that writes companies and contacts. Suppression first, then lookup by domain and email, then create or update, never duplicate.\n\n### Setup\n1. Create a HubSpot private app token credential (scopes: crm.objects.companies, crm.objects.contacts read and write).\n2. Create data table gtm_suppression (see flows/DATA_TABLES.md).\n3. Input per item: mode (outbound or inbound), company { name, domain }, contact { email, first_name, last_name, title, phone }, optional owner_id.",
+        "height": 354,
+        "width": 520,
+        "color": 7
+      },
+      "id": "469cbe5c-654b-5f5e-8abb-959e674ddd0b",
+      "name": "About this flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "3335474d-9855-50cf-9d45-6e23ffc9a080",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "gtm_suppression"
+        },
+        "operation": "get",
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ String($json.company?.domain || '').toLowerCase().replace(/^www\\./, '') }}"
+            },
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ String($json.contact?.email || '').toLowerCase() }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "id": "0765c337-4fe4-53b3-ac34-b8ce6a5cc8b9",
+      "name": "Check suppression",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/companies/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [ { filters: [ { propertyName: 'domain', operator: 'EQ', value: String($('Start').item.json.company?.domain || '').toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0] } ] } ], properties: ['name', 'domain', 'lifecyclestage', 'hs_num_open_deals', 'hubspot_owner_id'], limit: 1 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "430ec57f-4901-5fcf-9ad3-e3dc7fca6834",
+      "name": "Search company by domain",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [ { filters: [ { propertyName: 'email', operator: 'EQ', value: String($('Start').item.json.contact?.email || '').toLowerCase() } ] } ], properties: ['email', 'hubspot_owner_id', 'lifecyclestage'], limit: 1 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fd9b633f-7341-5714-b8b8-54f95bc84eea",
+      "name": "Search contact by email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Decide the CRM writes before making any. Inputs: the Start item plus two HubSpot searches.\n// mode = outbound: customers and accounts with open deals are skipped.\n// mode = inbound: nothing is skipped, the existing owner is kept.\nconst start = $('Start').item.json;\nconst companies = $('Search company by domain').item.json.results || [];\nconst contacts = $('Search contact by email').item.json.results || [];\nconst supp = $('Check suppression').all().map((i) => i.json).filter((r) => r && r.key);\nconst norm = (d) => String(d || '').toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0];\nconst domain = norm(start.company?.domain);\nconst email = String(start.contact?.email || '').toLowerCase();\n\nconst company = companies[0] || null;\nconst contact = contacts[0] || null;\nconst keys = [domain, email, contact ? `hubspot:${contact.id}` : null].filter(Boolean);\nconst suppressed = supp.find((r) => keys.includes(String(r.key).toLowerCase()));\nconst stage = company?.properties?.lifecyclestage || null;\nconst openDeals = Number(company?.properties?.hs_num_open_deals || 0);\nlet action = 'write';\nlet reason = null;\nif (suppressed) { action = 'skip'; reason = `suppressed_${suppressed.kind || 'manual'}`; }\nelse if (start.mode !== 'inbound' && (['customer', 'evangelist'].includes(stage) || openDeals > 0)) { action = 'skip'; reason = 'customer_or_open_deal'; }\nelse if (!email) { action = 'skip'; reason = 'no_email'; }\n\nreturn { json: { ...start, domain, email, action, reason,\n  company_id: company?.id || null, create_company: action === 'write' && !company,\n  contact_id: contact?.id || null, contact_exists: !!contact,\n  owner_id: contact?.properties?.hubspot_owner_id || company?.properties?.hubspot_owner_id || start.owner_id || null } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "346a033d-6e39-5271-868e-4d700b80ac36",
+      "name": "Plan writes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cf236c59-a37e-572b-a908-bc85029897c6",
+              "leftValue": "={{ $json.action === 'write' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c4e7df2-0cd3-5570-b864-8a41a6542a2b",
+      "name": "Write?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2129a391-b6fd-5129-8591-62e21f8394b7",
+              "leftValue": "={{ $json.create_company }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "94c1516b-fd96-5a08-b7e6-3539e3e56b13",
+      "name": "New company?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/companies",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { name: $json.company?.name || $json.domain, domain: $json.domain } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "7ce3dd52-8140-5eab-b1fb-5facba3e817c",
+      "name": "Create company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Join point after the optional company create: carry the plan on with the company id.\nconst plan = $('Plan writes').item.json;\nreturn { json: { ...plan, company_id: $json.id || plan.company_id || null } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "cc9e6bdb-0fb2-50e4-b2ae-3cc3b6dd3460",
+      "name": "Company id",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ inputs: [ { idProperty: 'email', id: $json.email, properties: Object.fromEntries(Object.entries({ email: $json.email, firstname: $json.contact?.first_name, lastname: $json.contact?.last_name, jobtitle: $json.contact?.title, phone: $json.contact?.phone, hubspot_owner_id: $json.contact_exists ? undefined : ($json.owner_id || undefined) }).filter(([k, v]) => v !== undefined && v !== null && v !== '')) } ] }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c058be19-3564-5950-9c02-339db2413c9e",
+      "name": "Upsert contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.hubapi.com/crm/v4/objects/contacts/{{ $('Upsert contact').item.json.results[0].id }}/associations/default/companies/{{ $('Company id').item.json.company_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "11921c99-41e6-5596-8854-7fcbc07c0ddf",
+      "name": "Associate contact and company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2600,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Final answer of the CRM guard, the same shape for every caller.\nconst plan = $('Plan writes').item.json;\nconst r = $('Upsert contact').item.json || {};\nconst contact = (r.results && r.results[0]) || {};\nreturn { json: { action: plan.action, reason: plan.reason, domain: plan.domain, email: plan.email,\n  company_id: plan.company_id || $('Company id').item.json.company_id || null,\n  contact_id: contact.id || plan.contact_id || null,\n  contact_created: contact.new === true || (!plan.contact_exists && !!contact.id),\n  owner_id: plan.owner_id } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "883e9b4a-e281-584d-98fd-9aba03c8da83",
+      "name": "Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// mode: each\n// Same answer shape as Result, for the path that writes nothing.\nconst plan = $json;\nreturn { json: { action: plan.action, reason: plan.reason, domain: plan.domain, email: plan.email,\n  company_id: plan.company_id, contact_id: plan.contact_id, contact_created: false, owner_id: plan.owner_id } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "08915879-1d3e-522c-be49-70ed9b6cb028",
+      "name": "Skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Check suppression",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check suppression": {
+      "main": [
+        [
+          {
+            "node": "Search company by domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search company by domain": {
+      "main": [
+        [
+          {
+            "node": "Search contact by email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search contact by email": {
+      "main": [
+        [
+          {
+            "node": "Plan writes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan writes": {
+      "main": [
+        [
+          {
+            "node": "Write?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write?": {
+      "main": [
+        [
+          {
+            "node": "New company?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New company?": {
+      "main": [
+        [
+          {
+            "node": "Create company",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Company id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create company": {
+      "main": [
+        [
+          {
+            "node": "Company id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company id": {
+      "main": [
+        [
+          {
+            "node": "Upsert contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert contact": {
+      "main": [
+        [
+          {
+            "node": "Associate contact and company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Associate contact and company": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "gtmAtlas": {
+      "id": "GTM-04",
+      "tags": [
+        "crm",
+        "P09",
+        "P10"
+      ]
+    }
+  },
+  "tags": []
+}
