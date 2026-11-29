@@ -4,7 +4,7 @@
 
 | File | What it is |
 |---|---|
-| `catalog/patterns.json` and `catalog/PATTERNS.md` | 30 distinct GTM jobs. Per job: the owning module, the Atlas flow (or planned), the best source workflows to read with the reason, and the overlapping versions that add nothing new. |
+| `catalog/patterns.json` and `catalog/PATTERNS.md` | 31 distinct GTM jobs (30 found in the sources, P31 added from practice). Per job: the owning module, the Atlas flow (or planned), the best source workflows to read with the reason, and the overlapping versions that add nothing new. |
 | `catalog/source_workflows.csv` | All 2,426 workflow files from the five workflow sources, with GTM stage tags (keyword based), GTM nodes used, linter errors, and how many files elsewhere share the name. |
 | `catalog/SOURCES.md` | What each source is, its license, how the Atlas uses it, and the overlap between sources. |
 | `catalog/stats.json` | The counts behind the README. |

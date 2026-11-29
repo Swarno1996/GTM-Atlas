@@ -1,6 +1,6 @@
 # 10 Signals and expansion
 
-Patterns: P03 hiring signals (flow GTM-12), P23 champion job change (flow GTM-09), P24 account health (planned), P25 feedback mining (reference).
+Patterns: P03 hiring signals (flow GTM-12), P23 champion job change (flow GTM-09), P24 account health (planned), P25 feedback mining (reference), P31 closed lost re-engagement (planned).
 
 | ID | Rule |
 |---|---|
@@ -12,5 +12,7 @@ Patterns: P03 hiring signals (flow GTM-12), P23 champion job change (flow GTM-09
 | X-06 | Check champions weekly through a person data provider by profile URL; store the last known employer and title and compare normalized domains, not names. |
 | X-07 | Account health combines usage, support and commercial signals into a short list of accounts to act on, never a dashboard nobody opens (planned flow). |
 | X-08 | Public reviews and feedback are mined for themes with counts and quotes kept short; themes go to product and CS, named complaints go to the account owner. |
+| X-09 | A watch only sees what it watches. GTM-12 reads the boards of accounts in `gtm_watch_accounts`; for any other account "no signal" means "not looked", and a flow that acts on the absence of a signal must say which of the two it is. |
+| X-10 | Win back lost deals on a timer kept as state: a watch row per lost deal with `next_check_at` and a check count, checked by a schedule, stopped when the deal reopens, the company gets an open deal or the company is suppressed (P31). |
 
 [S-01]: 03-icp-scoring.md

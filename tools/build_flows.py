@@ -525,7 +525,8 @@ def gtm09_champions():
     search = ("={{ JSON.stringify({ filterGroups: [ { filters: [ { propertyName: 'domain', operator: 'EQ', value: $json.current_company_domain } ] } ], "
               "properties: ['name', 'domain', 'lifecyclestage', 'hubspot_owner_id'], limit: 1 }) }}")
     task = ("={{ JSON.stringify({ properties: { hs_task_subject: `Champion moved: ${$json.name} now at ${$json.current_company_domain}`, hs_task_body: $json.text, "
-            "hs_timestamp: new Date(Date.now() + 86400000).toISOString(), hs_task_priority: 'HIGH', hs_task_type: 'TODO', hubspot_owner_id: $json.owner_id || undefined } }) }}")
+            "hs_timestamp: new Date(Date.now() + 86400000).toISOString(), hs_task_priority: 'HIGH', hs_task_type: 'TODO', hubspot_owner_id: $json.owner_id || undefined }, "
+            "associations: $json.new_company_id ? [ { to: { id: $json.new_company_id }, types: [ { associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 192 } ] } ] : [] }) }}")
     f = Flow("GTM-09", "GTM-09 Champion job change watch",
              "Weekly check of every champion's current employer. A move opens a door at the new company and flags a risk at the old account; both go to the owner.",
              ["Create data table gtm_champions and fill it from your CRM (name, linkedin_url, last_company_domain, last_title, account_owner_id).",

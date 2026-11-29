@@ -34,6 +34,7 @@ The pattern registry. One row per distinct GTM job. 'flow' is the GTM-Atlas impl
 | P28 | Ops | Error workflow | GTM-00 | [13-n8n-engineering](../modules/13-n8n-engineering.md) | `Swarno1996_gtm-prospecting-engine` 04_error_alerts: one error workflow for every flow<br>`enescingoz_awesome-n8n-templates` n8n-failed-execution-doctor: diagnoses the failed node |
 | P29 | Ops | Silent failure watch | GTM-00b | [13-n8n-engineering](../modules/13-n8n-engineering.md) | `enescingoz_awesome-n8n-templates` n8n Silent Workflow Check: active flows that stopped running |
 | P30 | Ops | Webhook authenticity | GTM-05, GTM-08 | [13-n8n-engineering](../modules/13-n8n-engineering.md) | `enescingoz_awesome-n8n-templates` Signed Webhook HMAC Guard with Timestamp Window: HMAC over the raw body plus a replay window |
+| P31 | Expansion | Closed lost re-engagement | planned | [10-signals-expansion](../modules/10-signals-expansion.md) | no source covers it; a first two-workflow design (enroll lost deals, recheck on a 90 then 30 day timer for hiring signals) was produced in the skill's blind test and is the starting point for GTM-13 |
 
 ## Overlapping versions
 

@@ -1,6 +1,6 @@
 # Data tables
 
-Native n8n data tables hold flow state (rule [E-18](../modules/13-n8n-engineering.md)). Create them in n8n (Overview, Data tables, Create) with these exact names and columns. The CRM stays the master record for people and accounts.
+Native n8n data tables hold flow state (rule [E-18](../references/13-n8n-engineering.md)). Create them in n8n (Overview, Data tables, Create) with these exact names and columns. The CRM stays the master record for people and accounts.
 
 | Table | Columns (type) | Written by | Read by |
 |---|---|---|---|
@@ -13,4 +13,4 @@ Native n8n data tables hold flow state (rule [E-18](../modules/13-n8n-engineerin
 
 Keys are lower case. Suppression keys are a domain (`firma.example`), an email (`ana@firma.example`) or a CRM id (`hubspot:901`).
 
-`contact_key` in `gtm_sequence_state` is the lower case email. Status values: `active`, `replied`, `paused_review`, `stopped_unsubscribed`, `stopped_not_interested`, `stopped_suppressed`, `completed` ([O-02](../modules/07-outbound.md)).
+`contact_key` in `gtm_sequence_state` is the lower case email. Status values: `active`, `replied`, `paused_review`, `stopped_unsubscribed`, `stopped_not_interested`, `stopped_suppressed`, `completed` ([O-02](../references/07-outbound.md)).

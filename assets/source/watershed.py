@@ -184,7 +184,7 @@ out.append(stroke(jitter_line(rect_pts(cx0 + 9, cy0 + 9, cw - 18, ch - 18), 0.7,
 out.append(text(cx0 + cw / 2, cy0 + 92, "GTM ATLAS", "sc", 66, INK, "middle", spacing=8))
 out.append(stroke(jitter_line([(cx0 + 170, cy0 + 118), (cx0 + cw - 170, cy0 + 118)], 1, "cdiv"), 1.6, "cdiv", color=RED))
 out.append(text(cx0 + cw / 2, cy0 + 158, "a survey of the revenue watershed, from first signal to harbour", "italic", 22, INK, "middle"))
-out.append(text(cx0 + cw / 2, cy0 + 194, "fourteen flows, thirty patterns, every job with one owner", "italic", 20, INK, "middle", opacity=0.85))
+out.append(text(cx0 + cw / 2, cy0 + 194, "fourteen flows, thirty-one patterns, every job with one owner", "italic", 20, INK, "middle", opacity=0.85))
 
 # scale of credits
 sx0, sy0 = 110, 1000

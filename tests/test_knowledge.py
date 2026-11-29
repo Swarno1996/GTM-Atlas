@@ -39,7 +39,7 @@ def test_link_targets_exist():
 def test_patterns_point_at_real_modules_and_flows():
     d = json.loads((ROOT / "catalog" / "patterns.json").read_text())
     flows = {wf.parent.name.split("-")[0] + "-" + wf.parent.name.split("-")[1] for wf in (ROOT / "flows").glob("*/workflow.json")}
-    assert len(d["patterns"]) == 30
+    assert len(d["patterns"]) == 31
     for p in d["patterns"]:
         assert (ROOT / "modules" / f"{p['module']}.md").exists(), p["id"]
         for f in re.findall(r"GTM-\d\d", p["flow"] or ""):

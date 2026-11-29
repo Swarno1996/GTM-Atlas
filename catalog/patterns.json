@@ -1,96 +1,502 @@
 {
  "_about": "The pattern registry. One row per distinct GTM job. 'flow' is the GTM-Atlas implementation (null: planned). 'best' are the source workflows worth reading for that job, in order; 'also' are the overlapping versions that add nothing new. Paths are relative to a folder of clones named owner_repo.",
  "patterns": [
-  {"id": "P01", "stage": "Research", "name": "Competitor brief with change tracking", "module": "02-research", "flow": "GTM-01",
-   "best": [["josepino_n8n-competitor-analysis/workflow.json", "Perplexity per competitor into Sheets and a Gemini report; no history, so it cannot say what changed"]],
-   "also": ["Zie619_n8n-workflows/workflows/Code/1759_Code_Filter_Monitor_Triggered.json (pricing monitor, export broken)"]},
-  {"id": "P02", "stage": "Research", "name": "Local market scan", "module": "02-research", "flow": null,
-   "best": [["the-vibe-marketers_local_market_research_n8n/LOCAL_MARKET_RESEARCH_sanitized.json", "the only source that computes market metrics before the model runs: review velocity, provider density, rating variance, hours gaps"]],
-   "also": ["the-vibe-marketers_local_market_research_n8n/Local_Newsletter_creation_workflow_sanitized.json (content follow-on)"]},
-  {"id": "P03", "stage": "Signals", "name": "Hiring signal watch", "module": "10-signals-expansion", "flow": "GTM-12",
-   "best": [["enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Watch competitor hiring across four ATS job boards.json", "Remove Duplicates across executions, so only new roles are reported"]],
-   "also": ["enescingoz_awesome-n8n-templates/AI_Research_RAG_and_Data_Analysis/Hacker News Job Listing Scraper and Parser.json"]},
-  {"id": "P04", "stage": "ICP", "name": "ICP account scoring with signal decay", "module": "03-icp-scoring", "flow": "GTM-02",
-   "best": [["Swarno1996_gtm-prospecting-engine/gtm/icp.py", "fit plus decaying signals, tier A unreachable on fit alone"]],
-   "also": ["Swarno1996_gtm-actions-practice/scripts/enrich_leads.py (rule score with optional LLM second opinion)"]},
-  {"id": "P05", "stage": "Lists", "name": "Scraped or sourced list intake", "module": "04-lists-enrichment", "flow": null,
-   "best": [["enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Extract source-backed company website metadata with Apify.json", "keeps the source of every field"]],
-   "also": ["the-vibe-marketers_local_market_research_n8n/LOCAL_MARKET_RESEARCH_sanitized.json (Google Maps via Apify)"]},
-  {"id": "P06", "stage": "Enrichment", "name": "Enrichment waterfall", "module": "04-lists-enrichment", "flow": "GTM-03",
-   "best": [["Swarno1996_gtm-prospecting-engine/gtm/providers/waterfall.py", "first valid email and first valid phone, per provider quality counts"],
-            ["kevorklepedjian1_N8N-GTM/GTM.json", "Prospeo, Hunter, Dropcontact in order; but ends in an AI guessed address, which the Atlas forbids"]],
-   "also": ["Zie619_n8n-workflows/workflows/Webhook/0295_Webhook_Dropcontact_Create_Webhook.json", "Zie619_n8n-workflows/workflows/Hubspot/0115_HubSpot_Clearbit_Update_Triggered.json"]},
-  {"id": "P07", "stage": "Enrichment", "name": "Contact verification gate", "module": "04-lists-enrichment", "flow": "GTM-03",
-   "best": [["kevorklepedjian1_N8N-GTM/GTM.json", "NeverBounce before any send"]],
-   "also": ["Zie619_n8n-workflows/workflows/Slack/1172_Slack_HubSpot_Send_Triggered.json (check for valid HubSpot email)"]},
-  {"id": "P08", "stage": "Enrichment", "name": "Company record enrichment", "module": "04-lists-enrichment", "flow": null,
-   "best": [["enescingoz_awesome-n8n-templates/Forms_and_Surveys/Check a company in seven EU business registers from a form.json", "official register data, same fields for every country"]],
-   "also": ["enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/Enrich a Google Sheet of companies with EU business register data.json"]},
-  {"id": "P09", "stage": "CRM", "name": "CRM guard: lookup before create, upsert", "module": "05-crm-hygiene", "flow": "GTM-04",
-   "best": [["Swarno1996_gtm-prospecting-engine/gtm/flows/prospect.py", "domain then normalized name, contact by name before reveal and by email after"]],
-   "also": ["enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/Score inbound leads with AI, reply by SMS or WhatsApp, book calendar slots and alert sales.json (upsert against a placeholder API)", "Zie619_n8n-workflows/workflows/Hubspot/1081_HubSpot_Automate_Triggered.json"]},
-  {"id": "P10", "stage": "CRM", "name": "Suppression and consent gate", "module": "05-crm-hygiene", "flow": "GTM-04",
-   "best": [["Swarno1996_gtm-prospecting-engine/config/suppression.txt", "checked before any credit is spent and again on the revealed email"]],
-   "also": ["enescingoz_awesome-n8n-templates/Gmail_and_Email_Automation/Classify lemlist replies using OpenAI and automate reply handling.json (unsubscribe in the sequencer)"]},
-  {"id": "P11", "stage": "CRM", "name": "Owner routing and SLA tasks", "module": "06-inbound", "flow": "GTM-05",
-   "best": [["enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/B2B Demo Lead Rescue Desk - Enrich Score Route and Escalate.json", "priority routing with an executive escalation"]],
-   "also": ["Swarno1996_gtm-prospecting-engine/gtm/routing.py (round robin, business day due dates)"]},
-  {"id": "P12", "stage": "ICP", "name": "Deterministic score with an LLM second opinion", "module": "12-ai-in-flows", "flow": "GTM-02",
-   "best": [["Swarno1996_gtm-actions-practice/scripts/enrich_leads.py", "rule score always, LLM only when a key exists, rule score as fallback"]],
-   "also": ["enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/Qualify new leads in Google Sheets via OpenAI_s GPT-4.json (LLM only, no fallback)"]},
-  {"id": "P13", "stage": "Inbound", "name": "Speed to lead intake", "module": "06-inbound", "flow": "GTM-05",
-   "best": [["enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/B2B Demo Lead Rescue Desk - Enrich Score Route and Escalate.json", "normalizes inconsistent payloads and answers 400 on a missing contact"],
-            ["enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/Score inbound leads with AI, reply by SMS or WhatsApp, book calendar slots and alert sales.json", "24 hour dedupe and a 60 second reply"]],
-   "also": ["enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/Website leads to Google Sheets with Telegram alert and auto-reply (Italian).json", "Zie619_n8n-workflows/workflows/Twilio/0354_Twilio_Typeform_Send_Triggered.json"]},
-  {"id": "P14", "stage": "Inbound", "name": "Conversational qualification with human handoff", "module": "06-inbound", "flow": null,
-   "best": [["enescingoz_awesome-n8n-templates/WhatsApp/Qualify WhatsApp leads with an AI agent on the Meta Cloud API with handoff and follow-ups.json", "verifies the Meta signature, dedupes, and stops the bot when a person owns the chat"]],
-   "also": ["enescingoz_awesome-n8n-templates/WhatsApp/LeadBot 24h - AI WhatsApp Lead Qualification.json", "enescingoz_awesome-n8n-templates/Airtable/vAssistant for Hubspot Chat using OpenAi and Airtable.json"]},
-  {"id": "P15", "stage": "Outbound", "name": "Grounded first line", "module": "07-outbound", "flow": null,
-   "best": [["enescingoz_awesome-n8n-templates/Gmail_and_Email_Automation/Website-Grounded Cold Email Writer.json", "writes from the prospect's own website, not from model memory"]],
-   "also": ["kevorklepedjian1_N8N-GTM/GTM.json (AI personalization)", "enescingoz_awesome-n8n-templates/Gmail_and_Email_Automation/LeadPilot Lite - AI Cold Email Writer.json"]},
-  {"id": "P16", "stage": "Outbound", "name": "Stateful multi step sequence", "module": "07-outbound", "flow": "GTM-06",
-   "best": [["Swarno1996_gtm-prospecting-engine/gtm/flows/call_outcome.py", "next step scheduled from stored state, stops after three attempts"]],
-   "also": ["kevorklepedjian1_N8N-GTM/GTM.json (Wait chain of 2, 2 and 3 days inside one execution; a reply cannot stop it)"]},
-  {"id": "P17", "stage": "Outbound", "name": "Sequencer handoff", "module": "07-outbound", "flow": null,
-   "best": [["Zie619_n8n-workflows/workflows/Webhook/0295_Webhook_Dropcontact_Create_Webhook.json", "Dropcontact, HubSpot and lemlist in one idea; the export itself is broken"]],
-   "also": []},
-  {"id": "P18", "stage": "Replies", "name": "Reply triage", "module": "08-replies-meetings", "flow": "GTM-07",
-   "best": [["enescingoz_awesome-n8n-templates/Gmail_and_Email_Automation/Classify lemlist replies using OpenAI and automate reply handling.json", "five categories including out of office, routed to unsubscribe, mark interested or Slack"],
-            ["kevorklepedjian1_N8N-GTM/GTM.json", "three categories with stop and snooze, but the waiting sequence never hears about it"]],
-   "also": ["enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Qualify replies from Pipedrive persons with AI.json"]},
-  {"id": "P19", "stage": "Replies", "name": "Meeting booking and appointment qualification", "module": "08-replies-meetings", "flow": null,
-   "best": [["enescingoz_awesome-n8n-templates/Forms_and_Surveys/Qualifying Appointment Requests with AI & n8n Forms.json", "qualifies before a slot is offered"]],
-   "also": ["enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Handling Appointment Leads and Follow-up With Twilio, Cal.com and AI.json"]},
-  {"id": "P20", "stage": "Calls", "name": "Call outcome write-back", "module": "09-calls", "flow": "GTM-08",
-   "best": [["Swarno1996_gtm-prospecting-engine/n8n/02_dialfire_call_outcome.json", "contract guard that throws on an unknown status"]],
-   "also": []},
-  {"id": "P21", "stage": "Calls", "name": "Meeting prep brief", "module": "09-calls", "flow": "GTM-10",
-   "best": [["enescingoz_awesome-n8n-templates/WhatsApp/Automate Sales Meeting Prep with AI & APIFY Sent To WhatsApp.json", "attendee research plus last correspondence"]],
-   "also": ["Swarno1996_gtm-prospecting-engine/gtm/flows/call_brief.py"]},
-  {"id": "P22", "stage": "Calls", "name": "Transcript to next steps", "module": "09-calls", "flow": null,
-   "best": [["enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/Actioning Your Meeting Next Steps using Transcripts and AI.json", "turns the transcript into calendar actions through tools"]],
-   "also": ["enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Zoom AI Meeting Assistant creates mail summary, ClickUp tasks and follow-up call.json", "enescingoz_awesome-n8n-templates/Airtable/AI Agent for project management and meetings with Airtable and Fireflies.json"]},
-  {"id": "P23", "stage": "Expansion", "name": "Champion job change watch", "module": "10-signals-expansion", "flow": "GTM-09",
-   "best": [], "also": [], "note": "no source covers it; built from practice"},
-  {"id": "P24", "stage": "Expansion", "name": "Account health and usage digest", "module": "10-signals-expansion", "flow": null,
-   "best": [], "also": [], "note": "no source covers it; planned"},
-  {"id": "P25", "stage": "Expansion", "name": "Feedback and review mining", "module": "10-signals-expansion", "flow": null,
-   "best": [["enescingoz_awesome-n8n-templates/AI_Research_RAG_and_Data_Analysis/Scrape Trustpilot Reviews with DeepSeek, Analyze Sentiment with OpenAI.json", "public reviews to sentiment"]],
-   "also": ["enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/AI Customer feedback sentiment analysis.json", "Zie619_n8n-workflows/workflows/Googlesheets/0004_GoogleSheets_Typeform_Automate_Triggered.json"]},
-  {"id": "P26", "stage": "Marketing", "name": "Content repurposing and social publishing", "module": "11-reporting", "flow": null,
-   "best": [["enescingoz_awesome-n8n-templates/Instagram_Twitter_Social_Media/Social Media Analysis and Automated Email Generation.json", "analysis before generation"]],
-   "also": ["about 220 content and social workflows across awesome and Zie619; out of the Atlas core, kept as a catalog"], "note": "marketing content is a neighbouring field; the Atlas links to it and does not own it"},
-  {"id": "P27", "stage": "RevOps", "name": "Funnel digest with a zero alert", "module": "11-reporting", "flow": "GTM-11",
-   "best": [["Swarno1996_gtm-actions-practice/scripts/daily_digest.py", "ALERT when nothing was processed in 24 hours"]],
-   "also": ["Swarno1996_gtm-prospecting-engine/n8n/03_daily_funnel_digest.json", "enescingoz_awesome-n8n-templates/AI_Research_RAG_and_Data_Analysis/Create a Google Analytics Data Report with AI and sent it to E-Mail and Telegram.json"]},
-  {"id": "P28", "stage": "Ops", "name": "Error workflow", "module": "13-n8n-engineering", "flow": "GTM-00",
-   "best": [["Swarno1996_gtm-prospecting-engine/n8n/04_error_alerts.json", "one error workflow for every flow"], ["enescingoz_awesome-n8n-templates/devops/n8n-failed-execution-doctor.json", "diagnoses the failed node"]],
-   "also": []},
-  {"id": "P29", "stage": "Ops", "name": "Silent failure watch", "module": "13-n8n-engineering", "flow": "GTM-00b",
-   "best": [["enescingoz_awesome-n8n-templates/devops/n8n Silent Workflow Check.json", "active flows that stopped running"]],
-   "also": ["enescingoz_awesome-n8n-templates/devops/Detect Empty Workflow Outputs with an Optional Keptick Receipt.json"]},
-  {"id": "P30", "stage": "Ops", "name": "Webhook authenticity", "module": "13-n8n-engineering", "flow": "GTM-05, GTM-08",
-   "best": [["enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Signed Webhook HMAC Guard with Timestamp Window.json", "HMAC over the raw body plus a replay window"]],
-   "also": ["enescingoz_awesome-n8n-templates/WhatsApp/Qualify WhatsApp leads with an AI agent on the Meta Cloud API with handoff and follow-ups.json (Meta signature)"]}
+  {
+   "id": "P01",
+   "stage": "Research",
+   "name": "Competitor brief with change tracking",
+   "module": "02-research",
+   "flow": "GTM-01",
+   "best": [
+    [
+     "josepino_n8n-competitor-analysis/workflow.json",
+     "Perplexity per competitor into Sheets and a Gemini report; no history, so it cannot say what changed"
+    ]
+   ],
+   "also": [
+    "Zie619_n8n-workflows/workflows/Code/1759_Code_Filter_Monitor_Triggered.json (pricing monitor, export broken)"
+   ]
+  },
+  {
+   "id": "P02",
+   "stage": "Research",
+   "name": "Local market scan",
+   "module": "02-research",
+   "flow": null,
+   "best": [
+    [
+     "the-vibe-marketers_local_market_research_n8n/LOCAL_MARKET_RESEARCH_sanitized.json",
+     "the only source that computes market metrics before the model runs: review velocity, provider density, rating variance, hours gaps"
+    ]
+   ],
+   "also": [
+    "the-vibe-marketers_local_market_research_n8n/Local_Newsletter_creation_workflow_sanitized.json (content follow-on)"
+   ]
+  },
+  {
+   "id": "P03",
+   "stage": "Signals",
+   "name": "Hiring signal watch",
+   "module": "10-signals-expansion",
+   "flow": "GTM-12",
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Watch competitor hiring across four ATS job boards.json",
+     "Remove Duplicates across executions, so only new roles are reported"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/AI_Research_RAG_and_Data_Analysis/Hacker News Job Listing Scraper and Parser.json"
+   ]
+  },
+  {
+   "id": "P04",
+   "stage": "ICP",
+   "name": "ICP account scoring with signal decay",
+   "module": "03-icp-scoring",
+   "flow": "GTM-02",
+   "best": [
+    [
+     "Swarno1996_gtm-prospecting-engine/gtm/icp.py",
+     "fit plus decaying signals, tier A unreachable on fit alone"
+    ]
+   ],
+   "also": [
+    "Swarno1996_gtm-actions-practice/scripts/enrich_leads.py (rule score with optional LLM second opinion)"
+   ]
+  },
+  {
+   "id": "P05",
+   "stage": "Lists",
+   "name": "Scraped or sourced list intake",
+   "module": "04-lists-enrichment",
+   "flow": null,
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Extract source-backed company website metadata with Apify.json",
+     "keeps the source of every field"
+    ]
+   ],
+   "also": [
+    "the-vibe-marketers_local_market_research_n8n/LOCAL_MARKET_RESEARCH_sanitized.json (Google Maps via Apify)"
+   ]
+  },
+  {
+   "id": "P06",
+   "stage": "Enrichment",
+   "name": "Enrichment waterfall",
+   "module": "04-lists-enrichment",
+   "flow": "GTM-03",
+   "best": [
+    [
+     "Swarno1996_gtm-prospecting-engine/gtm/providers/waterfall.py",
+     "first valid email and first valid phone, per provider quality counts"
+    ],
+    [
+     "kevorklepedjian1_N8N-GTM/GTM.json",
+     "Prospeo, Hunter, Dropcontact in order; but ends in an AI guessed address, which the Atlas forbids"
+    ]
+   ],
+   "also": [
+    "Zie619_n8n-workflows/workflows/Webhook/0295_Webhook_Dropcontact_Create_Webhook.json",
+    "Zie619_n8n-workflows/workflows/Hubspot/0115_HubSpot_Clearbit_Update_Triggered.json"
+   ]
+  },
+  {
+   "id": "P07",
+   "stage": "Enrichment",
+   "name": "Contact verification gate",
+   "module": "04-lists-enrichment",
+   "flow": "GTM-03",
+   "best": [
+    [
+     "kevorklepedjian1_N8N-GTM/GTM.json",
+     "NeverBounce before any send"
+    ]
+   ],
+   "also": [
+    "Zie619_n8n-workflows/workflows/Slack/1172_Slack_HubSpot_Send_Triggered.json (check for valid HubSpot email)"
+   ]
+  },
+  {
+   "id": "P08",
+   "stage": "Enrichment",
+   "name": "Company record enrichment",
+   "module": "04-lists-enrichment",
+   "flow": null,
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Forms_and_Surveys/Check a company in seven EU business registers from a form.json",
+     "official register data, same fields for every country"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/Enrich a Google Sheet of companies with EU business register data.json"
+   ]
+  },
+  {
+   "id": "P09",
+   "stage": "CRM",
+   "name": "CRM guard: lookup before create, upsert",
+   "module": "05-crm-hygiene",
+   "flow": "GTM-04",
+   "best": [
+    [
+     "Swarno1996_gtm-prospecting-engine/gtm/flows/prospect.py",
+     "domain then normalized name, contact by name before reveal and by email after"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/Score inbound leads with AI, reply by SMS or WhatsApp, book calendar slots and alert sales.json (upsert against a placeholder API)",
+    "Zie619_n8n-workflows/workflows/Hubspot/1081_HubSpot_Automate_Triggered.json"
+   ]
+  },
+  {
+   "id": "P10",
+   "stage": "CRM",
+   "name": "Suppression and consent gate",
+   "module": "05-crm-hygiene",
+   "flow": "GTM-04",
+   "best": [
+    [
+     "Swarno1996_gtm-prospecting-engine/config/suppression.txt",
+     "checked before any credit is spent and again on the revealed email"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/Gmail_and_Email_Automation/Classify lemlist replies using OpenAI and automate reply handling.json (unsubscribe in the sequencer)"
+   ]
+  },
+  {
+   "id": "P11",
+   "stage": "CRM",
+   "name": "Owner routing and SLA tasks",
+   "module": "06-inbound",
+   "flow": "GTM-05",
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/B2B Demo Lead Rescue Desk - Enrich Score Route and Escalate.json",
+     "priority routing with an executive escalation"
+    ]
+   ],
+   "also": [
+    "Swarno1996_gtm-prospecting-engine/gtm/routing.py (round robin, business day due dates)"
+   ]
+  },
+  {
+   "id": "P12",
+   "stage": "ICP",
+   "name": "Deterministic score with an LLM second opinion",
+   "module": "12-ai-in-flows",
+   "flow": "GTM-02",
+   "best": [
+    [
+     "Swarno1996_gtm-actions-practice/scripts/enrich_leads.py",
+     "rule score always, LLM only when a key exists, rule score as fallback"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/Qualify new leads in Google Sheets via OpenAI_s GPT-4.json (LLM only, no fallback)"
+   ]
+  },
+  {
+   "id": "P13",
+   "stage": "Inbound",
+   "name": "Speed to lead intake",
+   "module": "06-inbound",
+   "flow": "GTM-05",
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/B2B Demo Lead Rescue Desk - Enrich Score Route and Escalate.json",
+     "normalizes inconsistent payloads and answers 400 on a missing contact"
+    ],
+    [
+     "enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/Score inbound leads with AI, reply by SMS or WhatsApp, book calendar slots and alert sales.json",
+     "24 hour dedupe and a 60 second reply"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/Google_Drive_and_Google_Sheets/Website leads to Google Sheets with Telegram alert and auto-reply (Italian).json",
+    "Zie619_n8n-workflows/workflows/Twilio/0354_Twilio_Typeform_Send_Triggered.json"
+   ]
+  },
+  {
+   "id": "P14",
+   "stage": "Inbound",
+   "name": "Conversational qualification with human handoff",
+   "module": "06-inbound",
+   "flow": null,
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/WhatsApp/Qualify WhatsApp leads with an AI agent on the Meta Cloud API with handoff and follow-ups.json",
+     "verifies the Meta signature, dedupes, and stops the bot when a person owns the chat"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/WhatsApp/LeadBot 24h - AI WhatsApp Lead Qualification.json",
+    "enescingoz_awesome-n8n-templates/Airtable/vAssistant for Hubspot Chat using OpenAi and Airtable.json"
+   ]
+  },
+  {
+   "id": "P15",
+   "stage": "Outbound",
+   "name": "Grounded first line",
+   "module": "07-outbound",
+   "flow": null,
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Gmail_and_Email_Automation/Website-Grounded Cold Email Writer.json",
+     "writes from the prospect's own website, not from model memory"
+    ]
+   ],
+   "also": [
+    "kevorklepedjian1_N8N-GTM/GTM.json (AI personalization)",
+    "enescingoz_awesome-n8n-templates/Gmail_and_Email_Automation/LeadPilot Lite - AI Cold Email Writer.json"
+   ]
+  },
+  {
+   "id": "P16",
+   "stage": "Outbound",
+   "name": "Stateful multi step sequence",
+   "module": "07-outbound",
+   "flow": "GTM-06",
+   "best": [
+    [
+     "Swarno1996_gtm-prospecting-engine/gtm/flows/call_outcome.py",
+     "next step scheduled from stored state, stops after three attempts"
+    ]
+   ],
+   "also": [
+    "kevorklepedjian1_N8N-GTM/GTM.json (Wait chain of 2, 2 and 3 days inside one execution; a reply cannot stop it)"
+   ]
+  },
+  {
+   "id": "P17",
+   "stage": "Outbound",
+   "name": "Sequencer handoff",
+   "module": "07-outbound",
+   "flow": null,
+   "best": [
+    [
+     "Zie619_n8n-workflows/workflows/Webhook/0295_Webhook_Dropcontact_Create_Webhook.json",
+     "Dropcontact, HubSpot and lemlist in one idea; the export itself is broken"
+    ]
+   ],
+   "also": []
+  },
+  {
+   "id": "P18",
+   "stage": "Replies",
+   "name": "Reply triage",
+   "module": "08-replies-meetings",
+   "flow": "GTM-07",
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Gmail_and_Email_Automation/Classify lemlist replies using OpenAI and automate reply handling.json",
+     "five categories including out of office, routed to unsubscribe, mark interested or Slack"
+    ],
+    [
+     "kevorklepedjian1_N8N-GTM/GTM.json",
+     "three categories with stop and snooze, but the waiting sequence never hears about it"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Qualify replies from Pipedrive persons with AI.json"
+   ]
+  },
+  {
+   "id": "P19",
+   "stage": "Replies",
+   "name": "Meeting booking and appointment qualification",
+   "module": "08-replies-meetings",
+   "flow": null,
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Forms_and_Surveys/Qualifying Appointment Requests with AI & n8n Forms.json",
+     "qualifies before a slot is offered"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Handling Appointment Leads and Follow-up With Twilio, Cal.com and AI.json"
+   ]
+  },
+  {
+   "id": "P20",
+   "stage": "Calls",
+   "name": "Call outcome write-back",
+   "module": "09-calls",
+   "flow": "GTM-08",
+   "best": [
+    [
+     "Swarno1996_gtm-prospecting-engine/n8n/02_dialfire_call_outcome.json",
+     "contract guard that throws on an unknown status"
+    ]
+   ],
+   "also": []
+  },
+  {
+   "id": "P21",
+   "stage": "Calls",
+   "name": "Meeting prep brief",
+   "module": "09-calls",
+   "flow": "GTM-10",
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/WhatsApp/Automate Sales Meeting Prep with AI & APIFY Sent To WhatsApp.json",
+     "attendee research plus last correspondence"
+    ]
+   ],
+   "also": [
+    "Swarno1996_gtm-prospecting-engine/gtm/flows/call_brief.py"
+   ]
+  },
+  {
+   "id": "P22",
+   "stage": "Calls",
+   "name": "Transcript to next steps",
+   "module": "09-calls",
+   "flow": null,
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/Actioning Your Meeting Next Steps using Transcripts and AI.json",
+     "turns the transcript into calendar actions through tools"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Zoom AI Meeting Assistant creates mail summary, ClickUp tasks and follow-up call.json",
+    "enescingoz_awesome-n8n-templates/Airtable/AI Agent for project management and meetings with Airtable and Fireflies.json"
+   ]
+  },
+  {
+   "id": "P23",
+   "stage": "Expansion",
+   "name": "Champion job change watch",
+   "module": "10-signals-expansion",
+   "flow": "GTM-09",
+   "best": [],
+   "also": [],
+   "note": "no source covers it; built from practice"
+  },
+  {
+   "id": "P24",
+   "stage": "Expansion",
+   "name": "Account health and usage digest",
+   "module": "10-signals-expansion",
+   "flow": null,
+   "best": [],
+   "also": [],
+   "note": "no source covers it; planned"
+  },
+  {
+   "id": "P25",
+   "stage": "Expansion",
+   "name": "Feedback and review mining",
+   "module": "10-signals-expansion",
+   "flow": null,
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/AI_Research_RAG_and_Data_Analysis/Scrape Trustpilot Reviews with DeepSeek, Analyze Sentiment with OpenAI.json",
+     "public reviews to sentiment"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/OpenAI_and_LLMs/AI Customer feedback sentiment analysis.json",
+    "Zie619_n8n-workflows/workflows/Googlesheets/0004_GoogleSheets_Typeform_Automate_Triggered.json"
+   ]
+  },
+  {
+   "id": "P26",
+   "stage": "Marketing",
+   "name": "Content repurposing and social publishing",
+   "module": "11-reporting",
+   "flow": null,
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Instagram_Twitter_Social_Media/Social Media Analysis and Automated Email Generation.json",
+     "analysis before generation"
+    ]
+   ],
+   "also": [
+    "about 220 content and social workflows across awesome and Zie619; out of the Atlas core, kept as a catalog"
+   ],
+   "note": "marketing content is a neighbouring field; the Atlas links to it and does not own it"
+  },
+  {
+   "id": "P27",
+   "stage": "RevOps",
+   "name": "Funnel digest with a zero alert",
+   "module": "11-reporting",
+   "flow": "GTM-11",
+   "best": [
+    [
+     "Swarno1996_gtm-actions-practice/scripts/daily_digest.py",
+     "ALERT when nothing was processed in 24 hours"
+    ]
+   ],
+   "also": [
+    "Swarno1996_gtm-prospecting-engine/n8n/03_daily_funnel_digest.json",
+    "enescingoz_awesome-n8n-templates/AI_Research_RAG_and_Data_Analysis/Create a Google Analytics Data Report with AI and sent it to E-Mail and Telegram.json"
+   ]
+  },
+  {
+   "id": "P28",
+   "stage": "Ops",
+   "name": "Error workflow",
+   "module": "13-n8n-engineering",
+   "flow": "GTM-00",
+   "best": [
+    [
+     "Swarno1996_gtm-prospecting-engine/n8n/04_error_alerts.json",
+     "one error workflow for every flow"
+    ],
+    [
+     "enescingoz_awesome-n8n-templates/devops/n8n-failed-execution-doctor.json",
+     "diagnoses the failed node"
+    ]
+   ],
+   "also": []
+  },
+  {
+   "id": "P29",
+   "stage": "Ops",
+   "name": "Silent failure watch",
+   "module": "13-n8n-engineering",
+   "flow": "GTM-00b",
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/devops/n8n Silent Workflow Check.json",
+     "active flows that stopped running"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/devops/Detect Empty Workflow Outputs with an Optional Keptick Receipt.json"
+   ]
+  },
+  {
+   "id": "P30",
+   "stage": "Ops",
+   "name": "Webhook authenticity",
+   "module": "13-n8n-engineering",
+   "flow": "GTM-05, GTM-08",
+   "best": [
+    [
+     "enescingoz_awesome-n8n-templates/Other_Integrations_and_Use_Cases/Signed Webhook HMAC Guard with Timestamp Window.json",
+     "HMAC over the raw body plus a replay window"
+    ]
+   ],
+   "also": [
+    "enescingoz_awesome-n8n-templates/WhatsApp/Qualify WhatsApp leads with an AI agent on the Meta Cloud API with handoff and follow-ups.json (Meta signature)"
+   ]
+  },
+  {
+   "id": "P31",
+   "stage": "Expansion",
+   "name": "Closed lost re-engagement",
+   "module": "10-signals-expansion",
+   "flow": null,
+   "best": [],
+   "also": [],
+   "note": "no source covers it; a first two-workflow design (enroll lost deals, recheck on a 90 then 30 day timer for hiring signals) was produced in the skill's blind test and is the starting point for GTM-13"
+  }
  ]
 }

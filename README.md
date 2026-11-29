@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a2018?style=flat" alt="MIT" /></a>
   &nbsp;<img src="https://img.shields.io/badge/n8n-2.49%20tested-9a2a1c?style=flat" alt="tested on n8n 2.49" />
   &nbsp;<img src="https://img.shields.io/badge/flows-14-2a2018?style=flat" alt="14 flows" />
-  &nbsp;<img src="https://img.shields.io/badge/patterns-30-2a2018?style=flat" alt="30 patterns" />
+  &nbsp;<img src="https://img.shields.io/badge/patterns-31-2a2018?style=flat" alt="31 patterns" />
   &nbsp;<img src="https://img.shields.io/badge/for-Claude-2a2018?style=flat" alt="with a Claude skill" />
 </p>
 
@@ -22,7 +22,7 @@ Seven public repositories and the n8n platform source were read on 29 November 2
 |---|---|
 | Workflow files read | 2,426 from five collections |
 | Touch a GTM job | 670 |
-| Distinct GTM jobs among them | 30 ([pattern registry](catalog/PATTERNS.md)) |
+| Distinct GTM jobs among them | 30, plus one no source covers, in the [pattern registry](catalog/PATTERNS.md) |
 | Zie619/n8n-workflows | 2,058 of 2,061 files fail the linter: connections stripped or rewired to injected error handlers, models and agents replaced by No Op. Usable as an index of ideas, not as workflows. 277 duplicate files inside the collection. |
 | awesome-n8n-templates | 322 of 361 pass. 145 workflow names also appear in Zie619; where both exist, this copy works. |
 | Jobs nobody covered | champion job change tracking, account health; CRM lookup before create appeared only in my own prospecting engine |

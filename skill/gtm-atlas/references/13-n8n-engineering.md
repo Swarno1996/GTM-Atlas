@@ -35,5 +35,7 @@ The rules the linter checks (`tools/validate_workflow.py`, ids E-01 to E-09) and
 | E-22 | Keep Code node logic in files and test it with fixtures outside n8n; build the workflow JSON from those files (`tools/build_flows.py`), so a flow never drifts from its tests. |
 | E-23 | Node versions: use versions that the current n8n still loads and that exports show in the wild. The Atlas flows use Webhook 2, Respond to Webhook 1.1, Schedule 1.2, HTTP Request 4.2, Code 2, If 2.2, Switch 3.2, Set 3.4, Remove Duplicates 2, Data Table 1.1, Execute Workflow 1.1, Gmail 2.1, Slack 2.3, Basic LLM Chain 1.5, Structured Output Parser 1.2, OpenAI Chat Model 1.2. Defaults in the n8n source today are higher (HTTP 4.5, If 2.4, Switch 3.5, Set 3.5, Webhook 2.3); the editor upgrades a node when you open and save it. |
 | E-24 | Every flow carries a sticky note with its purpose and numbered setup steps, and its timezone in settings. |
+| E-25 | **Order of writes.** When one write must happen before another, chain them; never rely on the order in which n8n runs the branches of a Switch or If. Write the state that prevents a repeat before a side effect that cannot be repeated safely, or make the side effect idempotent (search before create, an external id, Remove Duplicates). |
+| E-26 | **Dry run.** A dry run produces the planned operations as items (method, target, body or the row to write) and applies none of them; reads still run. The flow's README shows the expected dry run output for its test data. |
 
 [G-06]: 01-principles.md

@@ -261,7 +261,7 @@
         "nodeCredentialType": "hubspotAppToken",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ properties: { hs_task_subject: `Champion moved: ${$json.name} now at ${$json.current_company_domain}`, hs_task_body: $json.text, hs_timestamp: new Date(Date.now() + 86400000).toISOString(), hs_task_priority: 'HIGH', hs_task_type: 'TODO', hubspot_owner_id: $json.owner_id || undefined } }) }}",
+        "jsonBody": "={{ JSON.stringify({ properties: { hs_task_subject: `Champion moved: ${$json.name} now at ${$json.current_company_domain}`, hs_task_body: $json.text, hs_timestamp: new Date(Date.now() + 86400000).toISOString(), hs_task_priority: 'HIGH', hs_task_type: 'TODO', hubspot_owner_id: $json.owner_id || undefined }, associations: $json.new_company_id ? [ { to: { id: $json.new_company_id }, types: [ { associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 192 } ] } ] : [] }) }}",
         "options": {
           "timeout": 30000
         }

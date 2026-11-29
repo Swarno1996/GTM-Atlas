@@ -8,7 +8,7 @@ license: MIT
 
 Build GTM automation that survives production: one owner per job, state outside executions, nothing invented, every failure loud. The rules below come from reading 2,426 public n8n workflows, keeping what works and naming what fails. Full reference: https://github.com/Swarno1996/GTM-Atlas
 
-If this skill folder contains `references/` (the modules), `flows/` (14 tested workflows) and `scripts/validate_workflow.py`, use them: read the module for the job, start from the nearest flow, lint the result. If only this file is available, the rules here are enough to build and check a flow.
+If this skill folder contains `references/` (the modules), `flows/` (14 tested workflows) and `scripts/validate_workflow.py`, use them (in the GitHub repository the same files live in `modules/`, `flows/` and `tools/`): read the module for the job, start from the nearest flow, lint the result. If only this file is available, the rules here are enough to build and check a flow.
 
 ## The way through
 
@@ -45,6 +45,7 @@ Ask the user only what changes the build: CRM (default HubSpot), mailbox or sequ
 | P27 | Funnel digest | GTM-11 | zero or below minimum is an ALERT |
 | P28, P29 | Errors and silent stops | GTM-00, GTM-00b | one error workflow; watchdog for flows that stopped running |
 | P30 | Webhook authenticity | in GTM-05, GTM-08 | header auth or HMAC over the raw body with a time window |
+| P31 | Closed lost re-engagement | planned | a watch row per lost deal with `next_check_at` and a check count; stop on reopen, open deal or suppression |
 
 ## Rules that are never traded away
 
@@ -72,7 +73,7 @@ Precedence when instructions collide: law and consent, then the user's words, th
 - Outbound: only `active` rows send; follow-ups reply in thread; cap sends per run and mailbox; ground the first line in a fact with a source or use the plain template; a model never sends.
 - Replies: auto replies by header before any model; strip quoted history; categories `interested`, `question`, `referral`, `not_now`, `not_interested`, `unsubscribe`, `out_of_office`, `other`; below the gate pause the sequence and ask a person.
 - Calls: map dialer statuses to `meeting_booked`, `not_interested`, `no_answer`, `callback`, `wrong_number`, `do_not_call`; ignore repeated call ids; no answer retries next business day up to three times.
-- Signals: a signal is a row (`domain`, `type`, `date`, `note`, `url`); signals lose half their weight every 45 days and drop after 180.
+- Signals: a signal is a row (`domain`, `type`, `date`, `note`, `url`); signals lose half their weight every 45 days and drop after 180. A watch only sees the accounts it watches (GTM-12 reads `gtm_watch_accounts`): for any other account "no signal" means "not looked", so say which.
 - Reports: computed from records, one channel, fixed time; zero is an alarm.
 
 ## n8n build rules
@@ -88,6 +89,8 @@ Verified on n8n 2.49.8 by importing and running the Atlas flows.
 - **HTTP Request:** always a timeout; retry on fail (3 tries, 2000 ms) or an explicit error path; batching for per item calls; credentials, never keys in parameters.
 - **Webhooks:** header auth at least; `responseMode: responseNode`; Respond to Webhook early, work continues after it.
 - **Errors:** settings `executionOrder: v1`, a timezone, and the shared error workflow.
+- **Order of writes:** chain writes that must happen in order; never rely on the order n8n runs Switch or If branches. Write the state that prevents a repeat before a side effect that cannot be repeated, or make the side effect idempotent.
+- **Dry run:** produces the planned operations as items and applies none; reads still run. Show the expected dry run output in the README.
 - **Every flow** carries a sticky note with purpose and numbered setup steps.
 
 Parameter shapes that import cleanly (versions the current n8n loads):
@@ -103,6 +106,7 @@ Parameter shapes that import cleanly (versions the current n8n loads):
 {"type":"n8n-nodes-base.switch","typeVersion":3.2,"parameters":{"rules":{"values":[{"outputKey":"hot","renameOutput":true,"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"combinator":"and","conditions":[{"id":"s1","leftValue":"={{ $json.tier }}","rightValue":"hot","operator":{"type":"string","operation":"equals"}}]}}]},"options":{}}}
 {"type":"n8n-nodes-base.removeDuplicates","typeVersion":2,"parameters":{"operation":"removeItemsSeenInPreviousExecutions","dedupeValue":"={{ $json.dedupe_key }}","options":{"scope":"node","historySize":20000}}}
 {"type":"n8n-nodes-base.dataTable","typeVersion":1.1,"parameters":{"operation":"get","dataTableId":{"__rl":true,"mode":"name","value":"gtm_suppression"},"matchType":"anyCondition","filters":{"conditions":[{"keyName":"key","condition":"eq","keyValue":"={{ $json.email }}"}]},"returnAll":true}}
+{"type":"n8n-nodes-base.dataTable","typeVersion":1.1,"parameters":{"dataTableId":{"__rl":true,"mode":"name","value":"gtm_signals"},"columns":{"mappingMode":"defineBelow","value":{"domain":"={{ $json.domain }}","type":"hiring_sales"},"matchingColumns":[],"schema":[]}}}
 {"type":"n8n-nodes-base.dataTable","typeVersion":1.1,"parameters":{"operation":"update","dataTableId":{"__rl":true,"mode":"name","value":"gtm_sequence_state"},"matchType":"allConditions","filters":{"conditions":[{"keyName":"contact_key","condition":"eq","keyValue":"={{ $json.contact_key }}"}]},"columns":{"mappingMode":"autoMapInputData","value":{}}}}
 {"type":"n8n-nodes-base.executeWorkflowTrigger","typeVersion":1.1,"parameters":{"inputSource":"passthrough"}}
 {"type":"n8n-nodes-base.executeWorkflow","typeVersion":1.1,"parameters":{"mode":"each","workflowId":{"__rl":true,"mode":"id","value":"SET_ID_OF:GTM-04 CRM guard (HubSpot)"},"options":{"waitForSubWorkflow":true}}}
@@ -114,9 +118,11 @@ Parameter shapes that import cleanly (versions the current n8n loads):
 {"type":"@n8n/n8n-nodes-langchain.lmChatOpenAi","typeVersion":1.2,"parameters":{"model":{"__rl":true,"mode":"list","value":"gpt-4.1-mini"},"options":{"temperature":0}}}
 ```
 
+A Data Table node without `operation` inserts a row (the `gtm_signals` line above); `get`, `update` and `upsert` take `filters`.
+
 Connections: `"connections": { "A": { "main": [[{ "node": "B", "type": "main", "index": 0 }], [ ...second output... ]] } }`. A model connects to its chain with `"ai_languageModel"`, a parser with `"ai_outputParser"`, both from the sub node to the chain. Workflow settings: `{"executionOrder":"v1","timezone":"Europe/Berlin"}`.
 
-Vendor facts used most (checked Nov 2026): HubSpot search `POST /crm/v3/objects/{type}/search`; contact upsert `POST /crm/v3/objects/contacts/batch/upsert` with `idProperty: email`; association type 204 task to contact, 202 note to contact; default association `PUT /crm/v4/objects/contacts/{id}/associations/default/companies/{id}`. Prospeo `POST /enrich-person`, header `X-KEY`, answer in `person.email` with `status: VERIFIED`. Lusha `GET /v2/person`, header `api_key`, answer in `contact.data.emailAddresses[]` and `phoneNumbers[]` with `doNotCall`. Hunter `GET /v2/email-finder`. NeverBounce `GET /v4/single/check`, result `valid`, `invalid`, `catchall`, `disposable`, `unknown`. Public job boards: Greenhouse `boards-api.greenhouse.io/v1/boards/{token}/jobs`, Lever `api.lever.co/v0/postings/{slug}?mode=json`, Ashby `api.ashbyhq.com/posting-api/job-board/{name}`.
+Vendor facts used most (checked Nov 2026): HubSpot search `POST /crm/v3/objects/{type}/search`; contact upsert `POST /crm/v3/objects/contacts/batch/upsert` with `idProperty: email`; association type ids (HUBSPOT_DEFINED): task to contact 204, task to company 192, task to deal 216, note to contact 202, note to company 190, note to deal 214, contact to company 279, deal to company 341 (5 for the primary company); a deal is lost when `dealstage` equals its pipeline's closed lost stage id (`closedlost` in the default pipeline, others from `GET /crm/v3/pipelines/deals`); default association `PUT /crm/v4/objects/contacts/{id}/associations/default/companies/{id}`. Prospeo `POST /enrich-person`, header `X-KEY`, answer in `person.email` with `status: VERIFIED`. Lusha `GET /v2/person`, header `api_key`, answer in `contact.data.emailAddresses[]` and `phoneNumbers[]` with `doNotCall`. Hunter `GET /v2/email-finder`. NeverBounce `GET /v4/single/check`, result `valid`, `invalid`, `catchall`, `disposable`, `unknown`. Public job boards: Greenhouse `boards-api.greenhouse.io/v1/boards/{token}/jobs`, Lever `api.lever.co/v0/postings/{slug}?mode=json`, Ashby `api.ashbyhq.com/posting-api/job-board/{name}`.
 
 ## Reviewing an existing workflow
 

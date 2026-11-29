@@ -20,7 +20,9 @@ Patterns: P09 CRM guard and P10 suppression (flow GTM-04), P11 owner routing (wi
 - Object search: `POST /crm/v3/objects/{companies|contacts|deals|meetings}/search` with `filterGroups`, `properties`, `limit`; the response has `total` and `results`.
 - Contact upsert: `POST /crm/v3/objects/contacts/batch/upsert` with `inputs: [{ idProperty: 'email', id, properties }]`.
 - Default association: `PUT /crm/v4/objects/contacts/{id}/associations/default/companies/{companyId}`.
-- Tasks and notes: `POST /crm/v3/objects/{tasks|notes}` with `associations`; type ids 204 (task to contact) and 202 (note to contact).
+- Tasks and notes: `POST /crm/v3/objects/{tasks|notes}` with `associations`.
+- Association type ids (`HUBSPOT_DEFINED`, checked against HubSpot's associations guide in Nov 2026): task to contact 204, task to company 192, task to deal 216; note to contact 202, note to company 190, note to deal 214; contact to company 279; deal to company 341 (5 for the primary company).
+- Closed lost: a deal's `dealstage` equals the closed lost stage id of its pipeline (`closedlost` in the default pipeline; custom pipelines have their own ids, read them from `GET /crm/v3/pipelines/deals`). Search deals by `dealstage` and `hs_lastmodifieddate` to find new losses.
 - Credential: a private app token (`hubspotAppToken` in n8n) with read and write scopes for the objects used.
 
 [G-12]: 01-principles.md

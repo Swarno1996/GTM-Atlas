@@ -20,7 +20,7 @@ def main():
     (SKILL / "flows").mkdir()
     for wf in sorted((ROOT / "flows").glob("*/workflow.json")):
         shutil.copy(wf, SKILL / "flows" / f"{wf.parent.name}.json")
-    shutil.copy(ROOT / "flows" / "DATA_TABLES.md", SKILL / "flows" / "DATA_TABLES.md")
+    (SKILL / "flows" / "DATA_TABLES.md").write_text((ROOT / "flows" / "DATA_TABLES.md").read_text().replace("](../modules/", "](../references/"))
     (SKILL / "references" / "PATTERNS.md").write_text((ROOT / "catalog" / "PATTERNS.md").read_text().replace("](../modules/", "]("))
     (SKILL / "scripts").mkdir()
     shutil.copy(ROOT / "tools" / "validate_workflow.py", SKILL / "scripts" / "validate_workflow.py")
