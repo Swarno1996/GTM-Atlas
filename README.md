@@ -29,7 +29,7 @@ Seven public repositories and the n8n platform source were read on 29 November 2
 | Jobs nobody covered | champion job change tracking, account health; CRM lookup before create appeared only in my own prospecting engine |
 | Common defaults that fail | AI-guessed email addresses, follow-ups as multi-day Wait chains, Google Sheets as the CRM, model-generated lead scores ([module 14](modules/14-defaults-to-question.md)) |
 
-The concept map was drawn with [Atlas Mapper](https://github.com/Swarno1996/Atlas-Mapper). Explore it live: **[source map](https://swarno1996.github.io/GTM-Atlas/atlas/sources/atlas.html)** shows what each repository covers, **[coverage map](https://swarno1996.github.io/GTM-Atlas/atlas/coverage/atlas.html)** adds the Atlas itself and shows every concept with an owner. The same data as tables: [sources](atlas/sources/overlap.md), [coverage](atlas/coverage/overlap.md), [tensions between sources](atlas/sources/tensions.md).
+The concept map was drawn with [Atlas Mapper](https://github.com/Swarno1996/Atlas-Mapper). Explore it live: **[source map](https://swarno1996.github.io/GTM-Atlas/atlas/sources/atlas.html)** shows what each repository covers, **[coverage map](https://swarno1996.github.io/GTM-Atlas/atlas/coverage/atlas.html)** adds the Atlas itself and shows every concept with an owner. (Live once GitHub Pages is on; until then download `atlas/sources/atlas.html` and open it in a browser.) The same data as tables: [sources](atlas/sources/overlap.md), [coverage](atlas/coverage/overlap.md), [tensions between sources](atlas/sources/tensions.md).
 
 ## 45 GTM functions you can build
 
