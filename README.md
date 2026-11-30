@@ -7,6 +7,7 @@
   &nbsp;<img src="https://img.shields.io/badge/n8n-2.49%20tested-9a2a1c?style=flat" alt="tested on n8n 2.49" />
   &nbsp;<img src="https://img.shields.io/badge/flows-14-2a2018?style=flat" alt="14 flows" />
   &nbsp;<img src="https://img.shields.io/badge/patterns-31-2a2018?style=flat" alt="31 patterns" />
+  &nbsp;<img src="https://img.shields.io/badge/functions-45-9a2a1c?style=flat" alt="45 GTM functions" />
   &nbsp;<img src="https://img.shields.io/badge/for-Claude-2a2018?style=flat" alt="with a Claude skill" />
 </p>
 
@@ -28,7 +29,25 @@ Seven public repositories and the n8n platform source were read on 29 November 2
 | Jobs nobody covered | champion job change tracking, account health; CRM lookup before create appeared only in my own prospecting engine |
 | Common defaults that fail | AI-guessed email addresses, follow-ups as multi-day Wait chains, Google Sheets as the CRM, model-generated lead scores ([module 14](modules/14-defaults-to-question.md)) |
 
-The concept map was drawn with [Atlas Mapper](https://github.com/Swarno1996/Atlas-Mapper): [sources](atlas/sources/overlap.md) shows what each repository covers, [coverage](atlas/coverage/overlap.md) adds the Atlas itself and shows every concept with an owner. Open `atlas/sources/atlas.html` in a browser to explore it.
+The concept map was drawn with [Atlas Mapper](https://github.com/Swarno1996/Atlas-Mapper). Explore it live: **[source map](https://swarno1996.github.io/GTM-Atlas/atlas/sources/atlas.html)** shows what each repository covers, **[coverage map](https://swarno1996.github.io/GTM-Atlas/atlas/coverage/atlas.html)** adds the Atlas itself and shows every concept with an owner. The same data as tables: [sources](atlas/sources/overlap.md), [coverage](atlas/coverage/overlap.md), [tensions between sources](atlas/sources/tensions.md).
+
+## 45 GTM functions you can build
+
+[docs/FUNCTIONS.md](docs/FUNCTIONS.md) lists every function the Atlas can produce, what it gives you and how: **Built** means a tested Atlas flow exists; **Compose** means chaining existing flows under named rules (the skill builds these on request); **Reference** means a working public workflow shows the job and an Atlas flow is planned.
+
+| Motion | Functions | Built | Compose | Reference |
+|---|---|---|---|---|
+| Research | 5 | 2 | 2 | 1 |
+| Targeting and ICP | 4 | 1 | 2 | 1 |
+| Data and enrichment | 4 | 3 | 1 | 0 |
+| CRM operations | 4 | 3 | 1 | 0 |
+| Inbound | 5 | 2 | 0 | 3 |
+| Outbound | 5 | 1 | 2 | 2 |
+| Replies and meetings | 6 | 4 | 1 | 1 |
+| Calls | 3 | 2 | 0 | 1 |
+| Signals and expansion | 4 | 2 | 0 | 2 |
+| RevOps and reliability | 5 | 4 | 1 | 0 |
+| **All** | **45** | **24** | **10** | **11** |
 
 ## The journey and the flows
 
@@ -120,7 +139,7 @@ The short version, from [module 01](modules/01-principles.md): the CRM is the so
 
 **In n8n.** Follow the [import order](flows/README.md): data tables, the error workflow, the three sub-workflows (publish them), then the rest. Every flow is plain JSON built by `tools/build_flows.py`.
 
-**With Claude.** The skill in [`skill/gtm-atlas`](skill/gtm-atlas/SKILL.md) turns a request such as "build me a flow that routes demo requests to the right AE within 15 minutes" into a flow that follows the Atlas, then lints it. Claude Code: `git clone https://github.com/Swarno1996/GTM-Atlas && cp -r GTM-Atlas/skill/gtm-atlas ~/.claude/skills/`. Claude apps: upload `skill/gtm-atlas.zip` under Settings, Capabilities, Skills.
+**With Claude.** The skill in [`skill/gtm-atlas`](skill/gtm-atlas/SKILL.md) turns a request such as "build me a flow that routes demo requests to the right AE within 15 minutes" into a flow that follows the Atlas, then lints it. Claude Code: `git clone https://github.com/Swarno1996/GTM-Atlas && cp -r GTM-Atlas/skill/gtm-atlas ~/.claude/skills/`. Claude apps: upload `skill/gtm-atlas.zip` as a skill in your Claude settings.
 
 **As a reference.** Look up a job in the [pattern registry](catalog/PATTERNS.md), read its module, then the best source workflows listed there.
 
@@ -140,6 +159,7 @@ The end to end run imports the flows into n8n 2.49.8, publishes the sub-workflow
 ## Layout
 
 ```
+docs/        FUNCTIONS.md: every GTM function you can build, and its status
 modules/     the rules, one topic each
 flows/       14 workflows, each with README and graph; code/ holds the Code node logic
 catalog/     pattern registry, every source workflow with lint result, sources and licenses

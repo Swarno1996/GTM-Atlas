@@ -25,7 +25,7 @@ def test_every_rule_is_defined_once():
 
 def test_every_reference_resolves():
     ids = set(defined())
-    texts = [m.read_text() for m in MODULES] + [(ROOT / p).read_text() for p in ("README.md", "skill/gtm-atlas/SKILL.md", "flows/DATA_TABLES.md")]
+    texts = [m.read_text() for m in MODULES] + [(ROOT / p).read_text() for p in ("README.md", "skill/gtm-atlas/SKILL.md", "flows/DATA_TABLES.md", "docs/FUNCTIONS.md")]
     missing = sorted({r for t in texts for r in RULE_REF.findall(t)} - ids)
     assert not missing, missing
 
