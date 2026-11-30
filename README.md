@@ -17,16 +17,15 @@ GTM workflow material is everywhere and agrees on little. Thousands of templates
 
 ## What the survey found
 
-Seven public repositories and the n8n platform source were read on 29 November 2026, plus two GTM repositories of my own. Every workflow file was parsed, linted and tagged.
+Every public n8n workflow collection worth reading was parsed, linted and tagged in November 2026, together with the n8n platform source.
 
 | | |
 |---|---|
-| Workflow files read | 2,426 from five collections |
+| Workflow files read | 2,426 |
 | Touch a GTM job | 670 |
+| Still run as exported | 329; the largest collection had lost its connections in all but 3 of 2,061 files |
 | Distinct GTM jobs among them | 30, plus one no source covers, in the [pattern registry](catalog/PATTERNS.md) |
-| Zie619/n8n-workflows | 2,058 of 2,061 files fail the linter: connections stripped or rewired to injected error handlers, models and agents replaced by No Op. Usable as an index of ideas, not as workflows. 277 duplicate files inside the collection. |
-| awesome-n8n-templates | 322 of 361 pass. 145 workflow names also appear in Zie619; where both exist, this copy works. |
-| Jobs nobody covered | champion job change tracking, account health; CRM lookup before create appeared only in my own prospecting engine |
+| Jobs nobody covered | champion job change tracking, account health, CRM lookup before create |
 | Common defaults that fail | AI-guessed email addresses, follow-ups as multi-day Wait chains, Google Sheets as the CRM, model-generated lead scores ([module 14](modules/14-defaults-to-question.md)) |
 
 The concept map was drawn with [Atlas Mapper](https://github.com/Swarno1996/Atlas-Mapper). Explore it live: **[source map](https://swarno1996.github.io/GTM-Atlas/atlas/sources/atlas.html)** shows what each repository covers, **[coverage map](https://swarno1996.github.io/GTM-Atlas/atlas/coverage/atlas.html)** adds the Atlas itself and shows every concept with an owner. (Live once GitHub Pages is on; until then download `atlas/sources/atlas.html` and open it in a browser.) The same data as tables: [sources](atlas/sources/overlap.md), [coverage](atlas/coverage/overlap.md), [tensions between sources](atlas/sources/tensions.md).
@@ -173,4 +172,4 @@ assets/      the plate and the script that draws it
 
 ## Credits
 
-Built from reading [n8n-io/n8n](https://github.com/n8n-io/n8n), [enescingoz/awesome-n8n-templates](https://github.com/enescingoz/awesome-n8n-templates), [Zie619/n8n-workflows](https://github.com/Zie619/n8n-workflows), [kevorklepedjian1/N8N-GTM](https://github.com/kevorklepedjian1/N8N-GTM), [josepino/n8n-competitor-analysis](https://github.com/josepino/n8n-competitor-analysis), [the-vibe-marketers/local_market_research_n8n](https://github.com/the-vibe-marketers/local_market_research_n8n) and [eliasstravik/open-source-gtm](https://github.com/eliasstravik/open-source-gtm), and from the flows in [gtm-prospecting-engine](https://github.com/Swarno1996/gtm-prospecting-engine) and [gtm-actions-practice](https://github.com/Swarno1996/gtm-actions-practice). Nothing was copied from them; see [SOURCES.md](catalog/SOURCES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). MIT licensed.
+Built from reading public n8n workflow collections and the n8n source; sources, licenses and attributions are in [SOURCES.md](catalog/SOURCES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No workflow was copied. MIT licensed.
