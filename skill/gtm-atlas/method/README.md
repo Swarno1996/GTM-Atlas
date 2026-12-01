@@ -1,0 +1,36 @@
+# The method: ten steps from "we should automate GTM" to flows people use
+
+Every organization sells differently, so no workflow library fits as it is. What carries over is the way of working: give the AI the general knowledge, then your organization's own context, then decide together what to build and how to measure it.
+
+Each step is a short read with one thing to produce. Finish one, then move to the next.
+
+```mermaid
+flowchart LR
+    S1["1 Import<br/>give the AI the Atlas"] --> S2["2 Reference<br/>how the business works"]
+    S2 --> S3["3 Database<br/>connect a healthy CRM"]
+    S3 --> S4["4 Knowledge<br/>processes on paper"]
+    S4 --> S5["5 Interviews<br/>how people really work"]
+    S5 --> S6["6 Map<br/>automate, agent, assist, keep"]
+    S6 --> S7["7 Outcomes<br/>ideas with numbers"]
+    S7 --> S8["8 Setup<br/>tools and guardrails"]
+    S8 --> S9["9 Build<br/>with the AI, then pilot"]
+    S9 --> S10["10 Learn<br/>measure and sync"]
+    S10 -.->|next flow| S5
+```
+
+| Step | You produce | Read |
+|---|---|---|
+| 1 Import | an AI that knows the Atlas, and an empty context pack | [01-import.md](01-import.md) |
+| 2 Reference | `01-organization.md`: what you sell, to whom, how | [02-reference.md](02-reference.md) |
+| 3 Database | `02-crm.md`: the CRM connected, mapped and checked | [03-database.md](03-database.md) |
+| 4 Knowledge | `03-processes.md`: the documented processes, with links | [04-knowledge.md](04-knowledge.md) |
+| 5 Interviews | `04-interviews/`: one table per role | [05-interviews.md](05-interviews.md) |
+| 6 Map | `05-opportunities.md`: every task sorted by what AI should do with it | [06-map.md](06-map.md) |
+| 7 Outcomes | `06-outcomes.md`: one to three pilots with a baseline and a target | [07-outcomes.md](07-outcomes.md) |
+| 8 Setup | tools chosen, credentials, tables, alerts in place | [08-setup.md](08-setup.md) |
+| 9 Build | a flow or agent in a pilot, with a user guide | [09-build.md](09-build.md) |
+| 10 Learn | results, a playbook of corrections, an updated AI | [10-learn.md](10-learn.md) |
+
+The **context pack** is the folder of files you fill in along the way (templates in [`templates/gtm-context/`](../templates/)). Keep it in a private repository or drive of your own. It holds how you work, never customer records.
+
+A worked example from start to finish: [examples/outbound-prospecting-engine.md](https://github.com/Swarno1996/GTM-Atlas/blob/main/examples/outbound-prospecting-engine.md).

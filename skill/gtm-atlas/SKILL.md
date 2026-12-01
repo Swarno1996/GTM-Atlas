@@ -1,6 +1,6 @@
 ---
 name: gtm-atlas
-description: Design, build, review or fix go-to-market automation (n8n workflows for prospecting, enrichment, CRM sync, inbound routing, outbound sequences, reply triage, call outcomes, signals, reporting) using the GTM-Atlas rules and tested flow patterns. Use when asked to create, improve or audit a GTM, sales, RevOps or customer success workflow.
+description: Plan, design, build, review or fix go-to-market automation and agents (n8n workflows and Langdock agents for prospecting, enrichment, CRM sync, inbound routing, sequences, reply triage, call outcomes, signals, reporting) with the GTM-Atlas method, rules and workflow library. Use when asked to create, improve or audit a GTM, sales, marketing, RevOps or customer success workflow, or to work through an organization's GTM context (CRM health, process inventory, role interviews, opportunity map, outcomes).
 license: MIT
 ---
 
@@ -8,12 +8,20 @@ license: MIT
 
 Build GTM automation that survives production: one owner per job, state outside executions, nothing invented, every failure loud. The rules below come from reading 2,426 public n8n workflows, keeping what works and naming what fails. Full reference: https://github.com/Swarno1996/GTM-Atlas
 
-If this skill folder contains `references/` (the modules), `flows/` (14 tested workflows) and `scripts/validate_workflow.py`, use them (in the GitHub repository the same files live in `modules/`, `flows/` and `tools/`): read the module for the job, start from the nearest flow, lint the result. If only this file is available, the rules here are enough to build and check a flow.
+If this skill folder contains `references/` (the modules), `method/` (the ten steps), `templates/` (the context pack), `flows/` (14 tested workflows) and `scripts/validate_workflow.py`, use them (in the GitHub repository the same files live in `modules/`, `method/`, `templates/gtm-context/`, `flows/` and `tools/`): read the module for the job, start from the nearest flow, lint the result. If only this file is available, the rules here are enough to build and check a flow.
+
+## Context first
+
+A flow is only right for the organization it runs in. Before designing, look for the user's **context pack** (files named `01-organization.md`, `02-crm.md`, `03-processes.md`, `04-interviews/`, `05-opportunities.md`, `06-outcomes.md`, `07-build-brief.md`, `08-results.md`, `PLAYBOOK.md`) and read what is there. Use it for the CRM objects, stage ids, owners, segments, consent rules and the playbook.
+
+If there is no pack, say which parts the build needs and offer the method: ten steps in `method/` (Import, Reference, Database, Knowledge, Interviews, Map, Outcomes, Setup, Build, Learn), each ending with one file of the pack, templates in `templates/`. A user who wants a flow now still gets one: ask only the questions below, build, and note which assumptions a context file would replace.
+
+When helping with a method step, work in the step's template: draft from what the user gives you (documents, CRM read access, interview notes), mark what you inferred, and let the person confirm it. In step 6 sort every task into Automate, Integrate, Agent, Assist or Keep human, and keep negotiation, relationships and irreversible actions human. In step 7 no pilot without a measured baseline, a target and an owner.
 
 ## The way through
 
 1. **Name the job.** Map the request to one or more patterns (table below). Most requests are a composition of existing jobs, not a new one.
-2. **Reuse before you build.** If an Atlas flow covers the job, adapt it. Scoring, enrichment and CRM writes are sub-workflows (GTM-02, GTM-03, GTM-04): call them, never re-implement them inside another flow.
+2. **Reuse before you build.** If an Atlas flow covers the job, adapt it. Scoring, enrichment and CRM writes are sub-workflows (GTM-02, GTM-03, GTM-04): call them, never re-implement them inside another flow. Otherwise search **Atlas Workflow Sea** (`references/sea_index.csv`, or https://github.com/Swarno1996/Atlas-Workflow-Sea): 332 working n8n workflows and 3 Langdock specs by function and subfunction (sales, marketing, customer success, revops, research, product, operations, engineering, AI building blocks, productivity). Start from the closest one, lint it, and bring it up to these rules; say which one you started from. Pick the tool per job: CRM native workflows for simple rules inside the CRM, n8n for flows across systems, Langdock or a similar governed workspace for agents people talk to, code for heavy logic that needs tests.
 3. **Write the plan in five lines** before any JSON: trigger; config values; steps in order with the free checks first; where state lives; every write and its failure path. Show it to the user when the job is new or touches customer contact.
 4. **Build** the workflow JSON with the node shapes in "n8n build rules". Put branching logic in Code nodes that can be tested with fixtures.
 5. **Check** with `python scripts/validate_workflow.py workflow.json` when available, else walk the checklist at the end of this file. Fix every error.
@@ -153,6 +161,9 @@ Report findings as: what breaks, the rule, the smallest fix.
 - [ ] sticky note with purpose and setup; README with graph and test data
 - [ ] what was not tested live is stated
 
-## Learning
+## Learning and sync
 
-When the user corrects a flow, offer to record the correction in their `PLAYBOOK.md` as `L-xx (date) rule. Reason: ...`. Playbook rules outrank these rules, except law and consent.
+- When the user corrects a flow, offer to record the correction in their `PLAYBOOK.md` as `L-xx (date) rule. Reason: ...`. Playbook rules outrank these rules, except law and consent.
+- When the conversation reveals a change in the business (a new segment, stage, tool, owner or consent rule), offer the exact line to add to the matching context file, so every AI tool the team uses works from the same facts.
+- After a pilot, add the week's numbers to `08-results.md` against the baseline in `06-outcomes.md`; report the change, not impressions.
+- When a playbook rule holds beyond one company, or a workflow is general and works, suggest contributing it: rules to GTM-Atlas, workflows to Atlas Workflow Sea.

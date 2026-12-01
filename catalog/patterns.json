@@ -1,5 +1,5 @@
 {
- "_about": "The pattern registry. One row per distinct GTM job. 'flow' is the GTM-Atlas implementation (null: planned). 'best' are the source workflows worth reading for that job, in order; 'also' are the overlapping versions that add nothing new. Paths are relative to a folder of clones named owner_repo.",
+ "_about": "The pattern registry. One row per distinct GTM job. 'flow' is the GTM-Atlas implementation (null: planned). 'best' are the source workflows worth reading for that job, in order; 'also' are the overlapping versions that add nothing new. Paths are relative to a folder of clones named owner_repo. The licensed, working ones are stored by business function in Atlas Workflow Sea (https://github.com/Swarno1996/Atlas-Workflow-Sea); catalog/sea_index.csv lists them.",
  "patterns": [
   {
    "id": "P01",

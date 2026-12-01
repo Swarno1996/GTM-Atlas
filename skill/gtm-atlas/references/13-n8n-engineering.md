@@ -6,9 +6,9 @@ The rules the linter checks (`tools/validate_workflow.py`, ids E-01 to E-09) and
 
 | ID | Rule |
 |---|---|
-| E-01 | Names and ids are unique, and every connection points at a node that exists. |
+| E-01 | The workflow has a name, node names and ids are unique, and every connection points at a node that exists. |
 | E-02 | There is a trigger and every node is reachable from it (AI sub nodes count through their parent). |
-| E-03 | No deprecated nodes (Cron, Function, Function Item, Start, Interval) and no No Op nodes standing in for real ones. |
+| E-03 | No deprecated nodes and no No Op nodes standing in for real ones. Function, Function Item and the LangChain Code node are errors: n8n 2.x refuses to import them, so rebuild them with supported nodes. Cron, Start and Interval are warnings. |
 | E-04 | No secrets in parameters: keys, tokens and passwords live in credentials. Credential ids from another instance are reselected after import. |
 | E-05 | Every HTTP Request has a timeout and either retry on fail (3 tries, 2 s) or an explicit error path. |
 | E-06 | Every webhook authenticates (header auth, or a signature check in code). |

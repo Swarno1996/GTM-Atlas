@@ -8,6 +8,8 @@ Every go-to-market function the Atlas can produce today, grouped by motion. Each
 | **Compose** | no single flow yet; chain the named Atlas flows and follow the named rules. The skill builds these on request |
 | **Reference** | a working public workflow shows the job (see the [pattern registry](../catalog/PATTERNS.md)); an Atlas flow is planned |
 
+For workflows beyond GTM (product, operations, engineering, AI building blocks, productivity), and for every working community workflow sorted by function, see **[Atlas Workflow Sea](https://github.com/Swarno1996/Atlas-Workflow-Sea)**. To decide which of these functions your organization should build first, follow the [method](../method/README.md).
+
 ```mermaid
 mindmap
   root((GTM Atlas))

@@ -4,7 +4,7 @@ The Atlas improves in two ways: a team's corrections become their own rules, and
 
 ## A team's own rules: PLAYBOOK.md
 
-Keep a `PLAYBOOK.md` in the team's repo (template: `templates/PLAYBOOK.md`). Each entry is a rule with its reason and the date it was confirmed:
+Keep a `PLAYBOOK.md` in your context pack (template: `templates/gtm-context/PLAYBOOK.md`, see [method step 10](../method/10-learn.md)). Each entry is a rule with its reason and the date it was confirmed:
 
 ```
 - L-03 (2026-11-30) Never call on Fridays after 14:00 in DACH. Reason: connect rate under 4 percent in our data.

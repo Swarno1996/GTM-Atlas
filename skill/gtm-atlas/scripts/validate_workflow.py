@@ -30,6 +30,7 @@ SECRET_PATTERNS = [
     (re.compile(r"Bearer\s+[A-Za-z0-9\._\-]{24,}"), "bearer token"),
     (re.compile(r"(api[_-]?key|token|secret)=([A-Za-z0-9]{24,})", re.I), "key in a URL"),
 ]
+BLOCKED = {"n8n-nodes-base.function", "n8n-nodes-base.functionItem", "@n8n/n8n-nodes-langchain.code"}  # n8n 2.x rejects these on import
 LONG_WAIT_UNITS = {"days": 1, "weeks": 7}
 
 
@@ -55,6 +56,8 @@ def check(wf: dict, node_bin: str | None = None) -> dict:
     if not real:
         errors.append("E-01 no nodes")
         return {"errors": errors, "warnings": warnings, "setup": setup, "credentials": []}
+    if not str(wf.get("name") or "").strip():
+        errors.append("E-01 the workflow has no name: n8n 2.x refuses to import it")
     if len(names) != len(set(names)):
         errors.append("E-01 duplicate node names")
     ids = [n.get("id") for n in nodes if n.get("id")]
@@ -102,7 +105,9 @@ def check(wf: dict, node_bin: str | None = None) -> dict:
         t = short(n["type"])
         p = n.get("parameters") or {}
         name = n["name"]
-        if t in DEPRECATED:
+        if n["type"] in BLOCKED:
+            errors.append(f"E-03 '{name}' uses {n['type']}, which n8n 2.x refuses to import: rebuild it with a supported node (Code, or a chain with tools)")
+        elif t in DEPRECATED:
             warnings.append(f"E-03 '{name}' uses deprecated node {t}: {DEPRECATED[t]}")
         if t == "noOp" and re.search(r"(model|agent|memory|chat|trigger|openai)", name, re.I):
             errors.append(f"E-03 '{name}' is a No Op standing in for a real node (broken or stripped export)")

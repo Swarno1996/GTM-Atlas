@@ -2,13 +2,13 @@
   "zie619": {
     "workflows": 2061,
     "gtm_relevant": 546,
-    "pass_lint": 3,
+    "pass_lint": 2,
     "duplicate_files_inside_source": 277
   },
   "awesome": {
     "workflows": 361,
     "gtm_relevant": 120,
-    "pass_lint": 322,
+    "pass_lint": 319,
     "duplicate_files_inside_source": 2
   },
   "josepino": {
@@ -32,6 +32,7 @@
   "name_overlap_awesome_zie619": 145,
   "zie619_first_error_rules": {
     "E-01": 1364,
-    "E-02": 694
+    "E-02": 694,
+    "E-03": 1
   }
 }

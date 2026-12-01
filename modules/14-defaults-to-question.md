@@ -9,7 +9,7 @@ What the source collections do by default, and the rule that replaces it. Nothin
 | Google Sheets as the CRM (kevork, josepino, many awesome templates) | no owner, no history, no dedupe | [G-01] |
 | A model returns the lead score (several awesome qualification templates) | not reproducible, cannot be audited or tuned | [G-08], [S-07] |
 | Placeholder API base `https://api.your-company.example` for CRM, LLM and messaging (several awesome inbound templates) | looks complete, runs nowhere; the real work is the adapter | [C-01] |
-| Exports with connections stripped and nodes replaced by No Op and Stop and Error (Zie619: 2,058 of 2,061 fail the linter) | imports, shows nodes, does nothing | [E-01], [E-03] |
+| Exports with connections stripped and nodes replaced by No Op and Stop and Error (the largest public collection: 2,059 of 2,061 fail the linter) | imports, shows nodes, does nothing | [E-01], [E-03] |
 | One giant workflow with 85 nodes and 25 Merge nodes (vibe local market) | impossible to test or change one metric | [G-05], [E-22] |
 | Webhooks without authentication | anyone can write to the CRM | [I-03], [E-06] |
 | Agent node for a fixed three step job | cost, latency and unpredictability without a benefit | [A-07] |
