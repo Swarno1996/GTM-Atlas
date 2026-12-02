@@ -22,7 +22,7 @@ def relink(text, depth):
     text = text.replace(f"]({up}catalog/PATTERNS.md", "](../references/PATTERNS.md")
     for folder in ("docs/", "examples/", "catalog/", "atlas/", "flows/README.md", "method/"):
         text = text.replace(f"]({up}{folder}", f"]({REPO}{folder}")
-    return text
+    return text.replace(f"]({up}assets/", "](https://raw.githubusercontent.com/Swarno1996/GTM-Atlas/main/assets/")
 
 
 def main():

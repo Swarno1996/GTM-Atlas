@@ -19,12 +19,9 @@ Its companion, **[Atlas Workflow Sea](https://github.com/Swarno1996/Atlas-Workfl
 
 ## The path
 
-```mermaid
-flowchart LR
-    S1["1 Import"] --> S2["2 Reference"] --> S3["3 Database"] --> S4["4 Knowledge"] --> S5["5 Interviews"]
-    S5 --> S6["6 Map"] --> S7["7 Outcomes"] --> S8["8 Setup"] --> S9["9 Build"] --> S10["10 Learn"]
-    S10 -.->|next flow| S5
-```
+<p align="center">
+  <img src="assets/gtm-atlas-route.jpg" alt="The method drawn as a hand-inked survey road with ten numbered stations: Import at a landing quay, Reference at a compass, Database at a well, Knowledge at an archive and Interviews at a village in the country of context; Map at a surveyor's table and Outcomes at a gauge on the ridge; Setup at a workshop, Build at a bridge and Learn at an observatory in the works. A red dashed road runs back from Learn to Interviews: the next flow starts with people again" width="100%" />
+</p>
 
 | | Step | In one line |
 |---|---|---|

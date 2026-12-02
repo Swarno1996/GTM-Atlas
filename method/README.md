@@ -4,19 +4,7 @@ Every organization sells differently, so no workflow library fits as it is. What
 
 Each step is a short read with one thing to produce. Finish one, then move to the next.
 
-```mermaid
-flowchart LR
-    S1["1 Import<br/>give the AI the Atlas"] --> S2["2 Reference<br/>how the business works"]
-    S2 --> S3["3 Database<br/>connect a healthy CRM"]
-    S3 --> S4["4 Knowledge<br/>processes on paper"]
-    S4 --> S5["5 Interviews<br/>how people really work"]
-    S5 --> S6["6 Map<br/>automate, agent, assist, keep"]
-    S6 --> S7["7 Outcomes<br/>ideas with numbers"]
-    S7 --> S8["8 Setup<br/>tools and guardrails"]
-    S8 --> S9["9 Build<br/>with the AI, then pilot"]
-    S9 --> S10["10 Learn<br/>measure and sync"]
-    S10 -.->|next flow| S5
-```
+![The method drawn as a hand-inked survey road with ten numbered stations: Import at a landing quay, Reference at a compass, Database at a well, Knowledge at an archive and Interviews at a village in the country of context; Map at a surveyor's table and Outcomes at a gauge on the ridge; Setup at a workshop, Build at a bridge and Learn at an observatory in the works. A red dashed road runs back from Learn to Interviews: the next flow starts with people again](../assets/gtm-atlas-route.jpg)
 
 | Step | You produce | Read |
 |---|---|---|
