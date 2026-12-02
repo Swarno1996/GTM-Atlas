@@ -1,6 +1,6 @@
 # 13 n8n engineering
 
-The rules the linter checks (`tools/validate_workflow.py`, ids E-01 to E-09) and the patterns that make n8n flows survive production. Verified against n8n 2.49.8 (Nov 2026) by importing and running the Atlas flows (`tests/e2e/run_e2e.py`).
+The rules the linter checks (`tools/validate_workflow.py`, ids E-01 to E-09) and the patterns that make n8n flows survive production. Verified against n8n 2.49.8 (Nov 2026) by importing all Atlas flows and running five of them end to end (`tests/e2e/run_e2e.py`).
 
 ## Checked by the linter
 

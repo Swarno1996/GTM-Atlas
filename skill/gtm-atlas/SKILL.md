@@ -8,7 +8,7 @@ license: MIT
 
 Build GTM automation that survives production: one owner per job, state outside executions, nothing invented, every failure loud. The rules below come from reading 2,426 public n8n workflows, keeping what works and naming what fails. Full reference: https://github.com/Swarno1996/GTM-Atlas
 
-If this skill folder contains `references/` (the modules), `method/` (the ten steps), `templates/` (the context pack), `flows/` (14 tested workflows) and `scripts/validate_workflow.py`, use them (in the GitHub repository the same files live in `modules/`, `method/`, `templates/gtm-context/`, `flows/` and `tools/`): read the module for the job, start from the nearest flow, lint the result. If only this file is available, the rules here are enough to build and check a flow.
+If this skill folder contains `references/` (the modules), `method/` (the ten steps), `templates/` (the context pack), `flows/` (14 workflows with unit tested logic) and `scripts/validate_workflow.py`, use them (in the GitHub repository the same files live in `modules/`, `method/`, `templates/gtm-context/`, `flows/` and `tools/`): read the module for the job, start from the nearest flow, lint the result. If only this file is available, the rules here are enough to build and check a flow.
 
 ## Context first
 
@@ -88,7 +88,7 @@ Precedence when instructions collide: law and consent, then the user's words, th
 
 ## n8n build rules
 
-Verified on n8n 2.49.8 by importing and running the Atlas flows.
+Verified on n8n 2.49.8 by importing all Atlas flows and running five of them end to end.
 
 - **Config pattern.** A Set node named `Config` right after the trigger holds tunables. Set replaces the items it passes on, so later nodes read trigger data by name (`$('Start').item.json`, `$('Lead webhook').first().json`), never through `$json`.
 - **Sub-workflows** start with Execute Workflow Trigger (`inputSource: passthrough`), take one item per call (callers use Execute Workflow `mode: each`), return the output of the last node that ran, and must be **published** in n8n 2.x before production executions can call them.

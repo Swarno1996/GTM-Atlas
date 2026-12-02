@@ -51,7 +51,7 @@ Each step is a short read that ends with one file in your context pack. Template
 | [Method](method/README.md) | the ten steps above | 10 short reads |
 | [Rules](modules/) | how GTM flows hold up in production, one topic per module, one owner per rule | 16 modules, 133 rules |
 | [Functions](docs/FUNCTIONS.md) | the GTM functions you can build, and whether each is built, a composition or a reference | 45 functions |
-| [Flows](flows/README.md) | tested n8n workflows for the core jobs: scoring, enrichment, CRM guard, inbound, sequences, replies, calls, signals | 14 flows |
+| [Flows](flows/README.md) | n8n workflows with unit tested logic for the core jobs: scoring, enrichment, CRM guard, inbound, sequences, replies, calls, signals | 14 flows |
 | [Patterns](catalog/PATTERNS.md) | the distinct GTM jobs found in the survey, and the best public workflows for each | 31 patterns |
 | [Skill](skill/gtm-atlas/SKILL.md) | the instructions your AI follows: context first, library second, plan, build, lint, learn | 1 skill |
 | [Survey](docs/SURVEY.md) | what reading 2,426 public workflows taught, and the concept maps | 1 page |
@@ -69,7 +69,7 @@ pytest                                                    # Code nodes, flow rul
 N8N_BIN=/path/to/n8n python tests/e2e/run_e2e.py          # the flows in a real n8n against mock APIs
 ```
 
-The flows import and run in n8n 2.49.8 against a local mock of the vendor APIs. They were not run against your accounts: start every flow with test data.
+All 14 flows import into n8n 2.49.8 and their Code node logic is unit tested. Five of them (GTM-02, GTM-03, GTM-04, GTM-08, GTM-12) also run end to end in n8n against a local mock of the vendor APIs. None were run against your accounts: start every flow with test data.
 
 ## Contribute
 
