@@ -12,7 +12,7 @@
 | **Assist** | the AI drafts, a person decides and sends | first lines for a new campaign, reviewed in bulk |
 | **Keep human** | negotiation, relationships, anything irreversible | pricing exceptions, merging records, final customer messages |
 
-**Score each candidate** in `05-opportunities.md`: hours per week, how often it happens, cost of an error, how clear the rules are, whether the data is clean (step 3). Then look it up in the [pattern registry](../references/PATTERNS.md), [the function list](https://github.com/Swarno1996/GTM-Atlas/blob/main/docs/FUNCTIONS.md) and [Atlas Workflow Sea](https://github.com/Swarno1996/Atlas-Workflow-Sea): most tasks already have a pattern.
+**Score each candidate** in `05-opportunities.md`: hours per week, how often it happens, cost of an error, how clear the rules are, whether the data is clean (step 3). Then look it up in the [pattern registry](../references/PATTERNS.md), [the function list](https://github.com/Swarno1996/GTM-Atlas/blob/main/docs/FUNCTIONS.md) and [Atlas Workflow Sea](https://github.com/Swarno1996/Atlas-Workflow-Sea): many tasks already have one.
 
 **Done when** every task has a kind, a score and, where one exists, the pattern or workflow it maps to.
 

@@ -13,9 +13,9 @@
 
 **Context for AI, so organizations can build their go-to-market functions with it and measure the result.**
 
-Most AI automation in sales and marketing fails the same way: the AI knows tools but not the craft, and nothing about the company it is building for. GTM-Atlas fixes the first part with a skill your AI loads (the rules, the patterns, tested flows) and gives you a ten step method for the second part: your business, your CRM, your processes and your people, collected into a context pack the AI reads before it builds anything.
+Go-to-market covers how a company reaches, wins and keeps customers: marketing, sales and customer success, and the operations behind them. An AI asked to automate that work knows the tools, but not the craft that makes flows hold up, and nothing about the company it builds for. GTM-Atlas covers the first part with a skill your AI loads (the rules, the patterns, tested flows) and gives you a ten step method for the second part: your business, your CRM, your processes and your people, collected into a context pack the AI reads before it builds anything.
 
-Its companion, **[Atlas Workflow Sea](https://github.com/Swarno1996/Atlas-Workflow-Sea)**, is the library: 332 working n8n workflows and 3 Langdock specs sorted by business function, for the AI to start from.
+Its companion, **[Atlas Workflow Sea](https://github.com/Swarno1996/Atlas-Workflow-Sea)**, is the library: 332 n8n workflows, each checked to import into n8n 2.49.8 and pass the Atlas linter, and 3 Langdock specs, sorted by business function, for the AI to start from.
 
 ## The path
 
@@ -36,7 +36,7 @@ Its companion, **[Atlas Workflow Sea](https://github.com/Swarno1996/Atlas-Workfl
 | 9 | [Build](method/09-build.md) | dedupe the CRM, build with the AI, test small, pilot with champions, switch off the old step |
 | 10 | [Learn](method/10-learn.md) | measure; scale, fix or cut; record corrections; keep every AI in sync |
 
-Each step is a short read that ends with one file in your context pack. Templates: [`templates/gtm-context/`](templates/gtm-context/README.md). A real build walked through all ten steps: [the outbound prospecting engine](examples/outbound-prospecting-engine.md).
+Each step is a short read that ends with one file in your context pack. Templates: [`templates/gtm-context/`](templates/gtm-context/README.md). A real build mapped onto the ten steps: [the outbound prospecting engine](examples/outbound-prospecting-engine.md).
 
 ## Start in ten minutes
 
@@ -50,11 +50,13 @@ Each step is a short read that ends with one file in your context pack. Template
 |---|---|---|
 | [Method](method/README.md) | the ten steps above | 10 short reads |
 | [Rules](modules/) | how GTM flows hold up in production, one topic per module, one owner per rule | 16 modules, 133 rules |
-| [Functions](docs/FUNCTIONS.md) | every GTM function you can build, and whether it is built, a composition or a reference | 45 functions |
+| [Functions](docs/FUNCTIONS.md) | the GTM functions you can build, and whether each is built, a composition or a reference | 45 functions |
 | [Flows](flows/README.md) | tested n8n workflows for the core jobs: scoring, enrichment, CRM guard, inbound, sequences, replies, calls, signals | 14 flows |
-| [Patterns](catalog/PATTERNS.md) | the 31 distinct GTM jobs and the best workflows for each | 31 patterns |
+| [Patterns](catalog/PATTERNS.md) | the distinct GTM jobs found in the survey, and the best public workflows for each | 31 patterns |
 | [Skill](skill/gtm-atlas/SKILL.md) | the instructions your AI follows: context first, library second, plan, build, lint, learn | 1 skill |
 | [Survey](docs/SURVEY.md) | what reading 2,426 public workflows taught, and the concept maps | 1 page |
+
+The rules and flows cover the revenue path that marketing, sales and customer success share: research, targeting, inbound and outbound, the CRM, calls, signals, expansion and reporting. Content, social and campaign workflows for marketing are in [Atlas Workflow Sea](https://github.com/Swarno1996/Atlas-Workflow-Sea/blob/main/functions/marketing/README.md).
 
 The [principles](modules/01-principles.md) in one breath: the CRM is the source of truth; look before you write; spend credits last; never invent data; decide in code and write in one place; keep state outside the execution; fail loudly and watch for silence; the model writes and classifies while code counts and decides; one owner per job; people own judgment calls; every touch respects the person; measure every decision.
 

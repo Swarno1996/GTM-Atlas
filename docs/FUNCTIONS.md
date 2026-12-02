@@ -1,6 +1,6 @@
 # GTM functions you can build
 
-Every go-to-market function the Atlas can produce today, grouped by motion. Each one is marked honestly:
+The go-to-market functions the Atlas can produce today, grouped by motion. Each one is marked:
 
 | Mark | Meaning |
 |---|---|

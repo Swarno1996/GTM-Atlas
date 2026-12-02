@@ -1,6 +1,6 @@
 # Step 7. Outcomes: ideas with numbers
 
-**Why.** "Use AI in sales" is not a goal. "Reply to every demo request within 15 minutes, up from 4 hours" is. A number before the build is the only way to know afterwards whether it worked, and it is what convinces the sceptics.
+**Why.** "Use AI in sales" is not a goal. "Reply to every demo request within 15 minutes, up from 4 hours" is. A number before the build is how you know afterwards whether it worked, and it gives sceptics something they can check.
 
 **Do this**
 

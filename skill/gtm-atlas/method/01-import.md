@@ -1,6 +1,6 @@
 # Step 1. Import: give your AI the Atlas
 
-**Why.** An AI without context guesses, and guesses are where scepticism about AI comes from. The Atlas gives it the rules that make GTM flows hold up, the patterns that already work, and a library to start from.
+**Why.** An AI without context has to guess, and a guess in a CRM or a customer email is expensive. The Atlas gives it the rules that make GTM flows hold up, the patterns that already work, and a library to start from.
 
 **Do this**
 

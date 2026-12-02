@@ -1,6 +1,6 @@
 # Step 5. Interviews: how people really work
 
-**Why.** Documents describe the intended process; people know the real one: the spreadsheet on the side, the copy and paste between tools, the Friday afternoon cleanup. The best automation ideas come from here, and so does the trust that makes people use the result.
+**Why.** Documents describe the intended process; people know the real one: the spreadsheet on the side, the copy and paste between tools, the Friday afternoon cleanup. Many of the best automation ideas come from here, and so does the trust that makes people use the result.
 
 **Do this**
 

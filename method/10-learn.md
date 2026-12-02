@@ -18,6 +18,6 @@
 - re-upload the context pack and playbook to the AI tools your teams use, so every assistant works from the same knowledge
 - update the skill when the Atlas releases a new version
 
-**Share.** When a playbook rule is true beyond your company, propose it to GTM-Atlas; when a workflow is general and works, add it to Atlas Workflow Sea. Shared knowledge is how everyone's AI gets better, and how AI stops being a black box people distrust.
+**Share.** When a playbook rule is true beyond your company, propose it to GTM-Atlas; when a workflow is general and works, add it to Atlas Workflow Sea. Shared knowledge lets every team's AI improve, and makes it easier for people to see why a flow does what it does.
 
 **Then** go back to step 5 or 6 for the next flow. The second flow is faster: the context is already there.
