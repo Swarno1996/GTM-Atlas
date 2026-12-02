@@ -9,15 +9,15 @@ Each step is a short read with one thing to produce. Finish one, then move to th
 | Step | You produce | Read |
 |---|---|---|
 | 1 Import | an AI that knows the Atlas, and an empty context pack | [01-import.md](01-import.md) |
-| 2 Reference | `01-organization.md`: what you sell, to whom, how | [02-reference.md](02-reference.md) |
+| 2 Reference | `01-organization.md`: what you sell, to whom, how; goals, revenue by stage, leaks | [02-reference.md](02-reference.md) |
 | 3 Database | `02-crm.md`: the CRM connected, mapped and checked | [03-database.md](03-database.md) |
 | 4 Knowledge | `03-processes.md`: the documented processes, with links | [04-knowledge.md](04-knowledge.md) |
-| 5 Interviews | `04-interviews/`: one table per role | [05-interviews.md](05-interviews.md) |
+| 5 Interviews | `04-interviews/`: one table per role, matched with the CRM data | [05-interviews.md](05-interviews.md) |
 | 6 Map | `05-opportunities.md`: every task sorted by what AI should do with it | [06-map.md](06-map.md) |
-| 7 Outcomes | `06-outcomes.md`: one to three pilots with a baseline and a target | [07-outcomes.md](07-outcomes.md) |
+| 7 Outcomes | `06-outcomes.md`: one to three pilots with a baseline, a target and a cost; what stays manual | [07-outcomes.md](07-outcomes.md) |
 | 8 Setup | tools chosen, credentials, tables, alerts in place | [08-setup.md](08-setup.md) |
-| 9 Build | a flow or agent in a pilot, with a user guide | [09-build.md](09-build.md) |
-| 10 Learn | results, a playbook of corrections, an updated AI | [10-learn.md](10-learn.md) |
+| 9 Build | a deduped CRM, a flow or agent that passed a test sample, in a pilot with champions | [09-build.md](09-build.md) |
+| 10 Learn | results, a scale, fix or cut decision, a playbook of corrections, an updated AI | [10-learn.md](10-learn.md) |
 
 The **context pack** is the folder of files you fill in along the way (templates in [`templates/gtm-context/`](../templates/)). Keep it in a private repository or drive of your own. It holds how you work, never customer records.
 

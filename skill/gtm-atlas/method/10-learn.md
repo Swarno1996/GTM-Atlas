@@ -2,6 +2,14 @@
 
 **Measure.** Compare the outcome metric with the baseline every week of the pilot, in `08-results.md`. Numbers come from the CRM or the flow's own records (G-12), not from impressions.
 
+**Decide.** At the end of the pilot make one of three calls, and write it in `08-results.md`:
+
+- **scale** when the metric moved and the value is higher than the cost
+- **fix** when it moved too little and you know why
+- **cut** when it did not move. Switch it off instead of keeping it because it was built.
+
+**Own.** Every flow in production has an owner, a version with a short note of what changed, and a retirement rule: the date or the condition (a new tool, a changed process, no runs for a month) on which it is reviewed and switched off if nobody needs it.
+
 **Correct.** Every time a user or reviewer corrects a flow, write the correction as a rule in your `PLAYBOOK.md`: `L-07 (2026-12-01) Never call DACH prospects on Fridays after 14:00. Reason: connect rate under 4 percent in our data.` Your playbook outranks the Atlas rules for your organization.
 
 **Sync.** Knowledge that stays in one chat is lost.

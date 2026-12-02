@@ -15,4 +15,10 @@
 | What would make a new tool easy for you to use? | |
 | Anything else we should know? | |
 
+## Matched with the CRM data
+
+| Answer | What the CRM shows | Match? | Why not, if not |
+|---|---|---|---|
+| | | | |
+
 Confirmed by the interviewee on: <date>

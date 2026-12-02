@@ -16,7 +16,9 @@ A flow is only right for the organization it runs in. Before designing, look for
 
 If there is no pack, say which parts the build needs and offer the method: ten steps in `method/` (Import, Reference, Database, Knowledge, Interviews, Map, Outcomes, Setup, Build, Learn), each ending with one file of the pack, templates in `templates/`. A user who wants a flow now still gets one: ask only the questions below, build, and note which assumptions a context file would replace.
 
-When helping with a method step, work in the step's template: draft from what the user gives you (documents, CRM read access, interview notes), mark what you inferred, and let the person confirm it. In step 6 sort every task into Automate, Integrate, Agent, Assist or Keep human, and keep negotiation, relationships and irreversible actions human. In step 7 no pilot without a measured baseline, a target and an owner.
+When helping with a method step, work in the step's template: draft from what the user gives you (documents, CRM read access, interview notes), mark what you inferred, and let the person confirm it. In step 2 ask for the goals, the revenue by stage (volume, conversion, time) and the leaks; weigh every later choice against them. In step 5 match every interview answer with the CRM data and flag what does not match. In step 6 sort every task into Automate, Integrate, Agent, Assist or Keep human, and keep negotiation, relationships and irreversible actions human. In step 7 no pilot without a measured baseline, a target, a cost to run, an owner and a list of what stays manual.
+
+Before a flow goes live: the CRM records it touches are deduped and no other flow or tool does the same job; 25 to 50 real records were run and every output was read against an accuracy bar set beforehand; each user team has a champion; the old manual step is switched off. After the pilot: scale, fix or cut, and every flow keeps an owner, a version and a retirement rule.
 
 ## The way through
 

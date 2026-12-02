@@ -26,15 +26,15 @@ Its companion, **[Atlas Workflow Sea](https://github.com/Swarno1996/Atlas-Workfl
 | | Step | In one line |
 |---|---|---|
 | 1 | [Import](method/01-import.md) | give your AI the skill, the repo and the library |
-| 2 | [Reference](method/02-reference.md) | describe how the business sells, to whom, with what |
+| 2 | [Reference](method/02-reference.md) | how the business sells; the goals, revenue by stage, and the leaks |
 | 3 | [Database](method/03-database.md) | connect the CRM and get it healthy: it is the database of every flow |
 | 4 | [Knowledge](method/04-knowledge.md) | collect the processes already written in Confluence and similar |
-| 5 | [Interviews](method/05-interviews.md) | ask each role how they really work, in one table per person |
+| 5 | [Interviews](method/05-interviews.md) | ask each role how they really work, then match every answer with the CRM data |
 | 6 | [Map](method/06-map.md) | sort every task: automate, integrate, agent, assist, or keep human |
-| 7 | [Outcomes](method/07-outcomes.md) | turn the best ideas into pilots with a baseline and a target |
+| 7 | [Outcomes](method/07-outcomes.md) | turn the best ideas into pilots with a baseline, a target and a cost; list what stays manual |
 | 8 | [Setup](method/08-setup.md) | pick the right tool per job and put the guardrails in place |
-| 9 | [Build](method/09-build.md) | build with the AI, dry run, pilot, hand over |
-| 10 | [Learn](method/10-learn.md) | measure, record corrections, keep every AI in sync, share back |
+| 9 | [Build](method/09-build.md) | dedupe the CRM, build with the AI, test small, pilot with champions, switch off the old step |
+| 10 | [Learn](method/10-learn.md) | measure; scale, fix or cut; record corrections; keep every AI in sync |
 
 Each step is a short read that ends with one file in your context pack. Templates: [`templates/gtm-context/`](templates/gtm-context/README.md). A real build walked through all ten steps: [the outbound prospecting engine](examples/outbound-prospecting-engine.md).
 

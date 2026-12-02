@@ -13,6 +13,12 @@
 - the rules you must keep: consent by country, data you may not store, approval steps
 - the numbers you already watch, and where they come from
 
-**Done when** someone new to the company could read the file in ten minutes and explain how you win a customer.
+Then the three things every later step is measured against:
+
+- **the goals**: what the business must reach this year (new revenue, retention, expansion), with the numbers
+- **revenue by stage**: for each stage from first touch to renewal and expansion, how much volume enters, how much converts to the next stage, and how long it takes
+- **the leaks**: the stages where the most revenue or time is lost today, and what is known about why
+
+**Done when** someone new to the company could read the file in ten minutes and explain how you win a customer, what the goals are, and where revenue leaks.
 
 Next: [step 3, the database](03-database.md).
